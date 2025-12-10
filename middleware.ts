@@ -30,12 +30,9 @@ export default clerkMiddleware((auth, request) => {
       return NextResponse.redirect(new URL("/", request.url));
     }
 
-    // Check if user is in SynergyMedia admin org
-    const ADMIN_ORG_ID = process.env.ADMIN_ORG_ID || '';
-    if (!orgId || orgId !== ADMIN_ORG_ID) {
-      // Not an admin - redirect to user dashboard
-      return NextResponse.redirect(new URL("/u/generate", request.url));
-    }
+    // For admin routes, just check if user is authenticated
+    // The page itself will check org membership and show appropriate UI
+    // This allows admins who are in multiple orgs to access admin panel
   }
 
   // Protect all user routes (require authentication)

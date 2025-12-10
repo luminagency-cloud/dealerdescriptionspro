@@ -2,18 +2,19 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/db/supabase'
 
-// Check if user is admin
-function isAdmin(userId: string): boolean {
-  const adminIds = process.env.ADMIN_USER_IDS?.split(',').map(id => id.trim()) || []
-  return adminIds.includes(userId)
-}
-
 // GET all dealers
 export async function GET(req: NextRequest) {
   try {
-    const { userId } = auth()
-    if (!userId || !isAdmin(userId)) {
+    const { userId, orgId } = auth()
+
+    // Check if user is authenticated and in admin org
+    if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const ADMIN_ORG_ID = process.env.ADMIN_ORG_ID || ''
+    if (!orgId || orgId !== ADMIN_ORG_ID) {
+      return NextResponse.json({ error: 'Unauthorized - Admin access required' }, { status: 401 })
     }
 
     // Fetch all dealers
@@ -66,9 +67,16 @@ export async function GET(req: NextRequest) {
 // POST - Create new dealer
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth()
-    if (!userId || !(await isAdmin(userId))) {
+    const { userId, orgId } = auth()
+
+    // Check if user is authenticated and in admin org
+    if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const ADMIN_ORG_ID = process.env.ADMIN_ORG_ID || ''
+    if (!orgId || orgId !== ADMIN_ORG_ID) {
+      return NextResponse.json({ error: 'Unauthorized - Admin access required' }, { status: 401 })
     }
 
     const { clerkUserId, name, email, settings } = await req.json()

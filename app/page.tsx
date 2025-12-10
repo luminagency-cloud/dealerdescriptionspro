@@ -17,9 +17,16 @@ export default function Home() {
       if (hasOrg) {
         // Check if user is in the admin org
         const ADMIN_ORG_ID = process.env.NEXT_PUBLIC_ADMIN_ORG_ID || ''
+
+        // Debug logging
+        console.log('ADMIN_ORG_ID:', ADMIN_ORG_ID)
+        console.log('User orgs:', user.organizationMemberships?.map(m => m.organization.id))
+
         const isAdmin = user.organizationMemberships?.some(
           (membership) => membership.organization.id === ADMIN_ORG_ID
         )
+
+        console.log('Is admin?', isAdmin)
 
         if (isAdmin) {
           router.push('/a/dealers')

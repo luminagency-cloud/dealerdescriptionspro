@@ -8,7 +8,6 @@ AI-powered vehicle description generator for auto dealerships. Transform your in
 
 - **[Setup Guide](./docs/SETUP.md)** - Complete installation and configuration
 - **[Deployment Guide](./docs/DEPLOYMENT_CHECKLIST.md)** - Deploy to Vercel
-- **[Test Plan](./docs/TEST_PLAN.md)** - Comprehensive testing checklist
 - **[Onboarding Setup](./docs/ONBOARDING_SETUP.md)** - User onboarding flow details
 
 ---
@@ -266,9 +265,7 @@ All documentation is in the [`/docs`](./docs) folder:
 
 - **[SETUP.md](./docs/SETUP.md)** - Complete installation and configuration guide
 - **[DEPLOYMENT_CHECKLIST.md](./docs/DEPLOYMENT_CHECKLIST.md)** - Step-by-step deployment to Vercel
-- **[TEST_PLAN.md](./docs/TEST_PLAN.md)** - Comprehensive testing checklist (~150 test cases)
 - **[ONBOARDING_SETUP.md](./docs/ONBOARDING_SETUP.md)** - Onboarding flow and architecture
-- **[IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md)** - Original implementation plan
 - **[RESTRUCTURE_SUMMARY.md](./docs/RESTRUCTURE_SUMMARY.md)** - Architecture changes summary
 
 ---

@@ -2,317 +2,300 @@
 
 AI-powered vehicle description generator for auto dealerships. Transform your inventory data into compelling, sales-driven descriptions in seconds.
 
+---
+
+## Quick Links
+
+- **[Setup Guide](./docs/SETUP.md)** - Complete installation and configuration
+- **[Deployment Guide](./docs/DEPLOYMENT_CHECKLIST.md)** - Deploy to Vercel
+- **[Test Plan](./docs/TEST_PLAN.md)** - Comprehensive testing checklist
+- **[Onboarding Setup](./docs/ONBOARDING_SETUP.md)** - User onboarding flow details
+
+---
+
+## Features
+
+✨ **AI-Powered Descriptions** - Generate compelling vehicle listings using OpenAI GPT-4
+🏢 **Multi-Tenant** - Clerk Organizations for seamless dealership management
+🎨 **Custom Branding** - Each dealership can upload logo and customize settings
+👥 **Multi-User** - Multiple staff members per dealership
+🛡️ **Admin Panel** - Centralized dealer management and monitoring
+📊 **Usage Tracking** - Monitor AI generation usage and costs
+🌍 **Multi-Language** - Generate descriptions in English, Spanish, French, or German
+
+---
+
 ## Tech Stack
 
 - **Framework**: Next.js 14 (App Router) with TypeScript
 - **Authentication**: Clerk (Organizations for multi-tenancy)
-- **Database**: Supabase (PostgreSQL)
+- **Database**: Supabase (PostgreSQL with Row Level Security)
 - **AI**: OpenAI GPT-4
 - **Styling**: Tailwind CSS
 - **Hosting**: Vercel
 
-## Features
+---
 
-- AI-generated vehicle descriptions using OpenAI
-- Multi-tenant architecture using Clerk Organizations
-- Dealership branding (custom logo and name)
-- Customizable description settings per dealership
-- Admin panel for dealer management and monitoring
-- Usage tracking and analytics
-- Clean, organized route structure (`/u/*` for users, `/a/*` for admin)
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- Accounts on [Clerk](https://clerk.com), [Supabase](https://supabase.com), and [OpenAI](https://platform.openai.com)
+
+### Quick Setup
+
+```bash
+# Clone repository
+git clone https://github.com/luminagency-cloud/dealerdescriptionspro.git
+cd dealerdescriptionspro
+
+# Install dependencies
+npm install
+
+# Copy environment variables
+cp .env.example .env.local
+
+# Configure .env.local with your API keys
+# (See Setup Guide for details)
+
+# Run development server
+npm run dev
+```
+
+Visit `http://localhost:3000` to get started.
+
+**For detailed setup instructions**, see [docs/SETUP.md](./docs/SETUP.md).
+
+---
 
 ## Project Structure
 
 ```
-DealerDescriptionsPro/
+dealerdescriptionspro/
 ├── app/
-│   ├── layout.tsx                          # Root layout with Clerk
-│   ├── page.tsx                            # Landing page (auto-redirects)
-│   │
-│   ├── u/                                  # USER ROUTES
-│   │   ├── generate/
-│   │   │   └── page.tsx                    # Generate descriptions
-│   │   └── settings/
-│   │       └── page.tsx                    # Dealership settings & branding
-│   │
-│   ├── a/                                  # ADMIN ROUTES
-│   │   ├── dealers/
-│   │   │   └── page.tsx                    # Dealer management
-│   │   └── settings/
-│   │       └── page.tsx                    # Admin settings
-│   │
-│   └── api/
-│       ├── chat/
-│       │   └── route.ts                    # OpenAI integration
-│       ├── dealer/
-│       │   ├── info/
-│       │   │   └── route.ts                # Get dealer branding
-│       │   └── settings/
-│       │       └── route.ts                # Get/update dealer settings
-│       └── admin/
-│           └── dealers/
-│               └── route.ts                # Admin dealer management
-│
+│   ├── page.tsx                  # Landing page (auto-redirects)
+│   ├── u/                        # USER ROUTES
+│   │   ├── generate/             # Generate descriptions
+│   │   ├── settings/             # Dealership settings
+│   │   └── onboarding/           # New user onboarding
+│   ├── a/                        # ADMIN ROUTES (SynergyMedia only)
+│   │   ├── dealers/              # Dealer management
+│   │   └── settings/             # Admin settings
+│   └── api/                      # API routes
+│       ├── chat/                 # OpenAI integration
+│       ├── dealer/               # Dealer info & settings
+│       ├── onboarding/           # Dealer creation & joining
+│       └── admin/                # Admin operations
 ├── components/
 │   └── navigation/
-│       └── UserNav.tsx                     # Unified navigation component
-│
+│       └── UserNav.tsx           # Unified navigation with branding
 ├── lib/
 │   └── db/
-│       └── supabase.ts                     # Supabase client setup
-│
-├── middleware.ts                           # Auth & admin protection
-└── SAFE_DATABASE_SCHEMA.sql                # Database schema (safe to re-run)
+│       └── supabase.ts           # Supabase client
+├── docs/                         # Documentation
+│   ├── SETUP.md                  # Complete setup guide
+│   ├── DEPLOYMENT_CHECKLIST.md   # Deployment steps
+│   ├── TEST_PLAN.md              # Testing checklist
+│   └── ONBOARDING_SETUP.md       # Onboarding flow details
+├── middleware.ts                 # Auth & admin protection
+└── SAFE_DATABASE_SCHEMA.sql      # Database schema (idempotent)
 ```
 
-## Setup Instructions
+---
 
-### 1. Prerequisites
+## Architecture
 
-- Node.js 18+ installed
-- A Clerk account (https://clerk.com) - with Organizations enabled
-- A Supabase account (https://supabase.com)
-- An OpenAI API key (https://platform.openai.com)
+### Multi-Tenancy Model
 
-### 2. Clone and Install
+- **Each Clerk Organization = One Dealership**
+- Multiple users can belong to the same organization
+- Database uses `clerk_org_id` to scope all data
+- User actions automatically scoped to their organization
 
-```bash
-cd DealerDescriptionsPro
-npm install
-```
+### Admin Organization
 
-### 3. Set Up Clerk Authentication
+- **SynergyMedia** org contains all admin users
+- Any member of SynergyMedia has admin access
+- Admins can view and manage all dealerships
+- Regular dealership users have no admin access
 
-1. Go to https://dashboard.clerk.com/
-2. Create a new application
-3. Enable **Organizations** in your Clerk app settings
-4. Enable email/password and Google OAuth authentication
-5. **Important**: In Clerk Dashboard → Customize → General:
-   - Change application name from "My Application" to "DealerDescriptionsPro"
-6. Copy your API keys to `.env.local`
+### Route Structure
 
-### 4. Set Up Supabase Database
+- **`/`** - Landing page (redirects authenticated users)
+- **`/u/*`** - User routes (requires authentication + organization)
+- **`/a/*`** - Admin routes (requires SynergyMedia membership)
+- **`/api/*`** - API endpoints (authenticated)
 
-1. Create a new project at https://app.supabase.com/
-2. Go to the SQL Editor
-3. Copy and run the **entire contents** of `SAFE_DATABASE_SCHEMA.sql`
-   - This script is safe to re-run (won't error on existing objects)
-   - Creates tables: `prompts`, `dealers`, `usage_logs`
-   - Sets up indexes, RLS policies, and triggers
-4. Go to Project Settings > API and copy your credentials
-5. Add them to `.env.local`
+---
 
-### 5. Get OpenAI API Key
+## Usage
 
-1. Go to https://platform.openai.com/api-keys
-2. Create a new API key
-3. Add it to `.env.local`
+### For Dealership Users
 
-### 6. Configure Environment Variables
+1. **Sign up** at the landing page
+2. **Create or join** a dealership during onboarding
+3. **Configure branding** at `/u/settings`:
+   - Upload logo in Clerk
+   - Set dealership name
+   - Customize description length and closing paragraph
+   - Choose description language
+4. **Generate descriptions** at `/u/generate`:
+   - Paste vehicle details
+   - Add special notes (optional)
+   - Click "Generate Description"
+   - Copy to clipboard
 
-Create a `.env.local` file in the root directory:
+### For Admins (SynergyMedia Members)
 
-```bash
-cp .env.example .env.local
-```
+1. **View all dealers** at `/a/dealers`:
+   - Total dealers and active count
+   - Generation statistics
+   - Dealer table with activity
+2. **Manage settings** at `/a/settings`
+3. **Invite admins** via Clerk Dashboard → SynergyMedia → Members
 
-Fill in all the values:
+---
+
+## Database Schema
+
+### Tables
+
+**dealers**
+- Stores dealership info and settings
+- Linked to Clerk org via `clerk_org_id`
+- Includes branding, language, and description preferences
+
+**descriptions**
+- Generated vehicle descriptions
+- Linked to dealer and tracks token usage
+
+**usage_logs**
+- Audit trail of all actions
+- Tracks generations, settings changes, etc.
+
+See `SAFE_DATABASE_SCHEMA.sql` for complete schema with RLS policies.
+
+---
+
+## Deployment
+
+Deploy to Vercel in minutes:
+
+1. Push code to GitHub
+2. Import project in Vercel
+3. Add environment variables
+4. Deploy
+5. Update Clerk authorized domains
+
+**For detailed deployment steps**, see [docs/DEPLOYMENT_CHECKLIST.md](./docs/DEPLOYMENT_CHECKLIST.md).
+
+### Custom Domain
+
+To use a custom subdomain like `ddp.synergymediaonline.com`:
+
+1. Add domain in Vercel → Settings → Domains
+2. Add CNAME record in your DNS:
+   - Name: `ddp`
+   - Value: `cname.vercel-dns.com`
+3. Update Clerk authorized domains
+
+---
+
+## Environment Variables
+
+Required environment variables:
 
 ```env
 # Clerk Authentication
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_xxxxx
 CLERK_SECRET_KEY=sk_test_xxxxx
 
-# OpenAI
+# OpenAI API
 OPENAI_API_KEY=sk-proj-xxxxx
 
-# Supabase
+# Supabase Database
 NEXT_PUBLIC_SUPABASE_URL=https://xxxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJxxxxx
 SUPABASE_SERVICE_ROLE_KEY=eyJxxxxx
 
-# Admin Access (comma-separated Clerk user IDs)
-ADMIN_USER_IDS=user_xxxxx
+# Admin Organization
+ADMIN_ORG_ID=org_xxxxx
+NEXT_PUBLIC_ADMIN_ORG_ID=org_xxxxx
 ```
 
-### 7. Run the Development Server
+See [docs/SETUP.md](./docs/SETUP.md) for detailed configuration.
 
-```bash
-npm run dev
-```
-
-Open http://localhost:3000 in your browser.
-
-### 8. Set Up Your First Admin User
-
-1. Sign up through the app at http://localhost:3000
-2. After signing in, go to `/u/generate`
-3. **Look for the yellow banner** at the top showing your Clerk User ID
-4. Copy your user ID (starts with `user_`)
-5. Add it to `ADMIN_USER_IDS` in `.env.local`:
-   ```env
-   ADMIN_USER_IDS=user_2abc123xyz
-   ```
-6. Restart the dev server
-7. Navigate to `/a/dealers` to access the admin panel
-
-## Multi-Tenancy with Clerk Organizations
-
-This app uses **Clerk Organizations** for multi-tenancy:
-
-- Each Clerk Organization = One Dealership
-- Multiple users can belong to the same organization
-- Database uses `clerk_org_id` to link dealers to organizations
-- User actions are scoped to their organization automatically
-
-**Creating a New Dealership:**
-1. User signs up and creates or joins an organization in Clerk
-2. First time they visit `/u/settings`, a dealer record is auto-created
-3. They can configure branding (logo, name) and description settings
-
-## Usage
-
-### For Dealership Users
-
-1. **Sign up or log in** at the landing page
-2. **Configure your dealership** at `/u/settings`:
-   - Dealership Name (shown in navigation)
-   - Logo URL (displayed in 3:1 wide format)
-   - Description Length (in words)
-   - Closing Paragraph (added to all descriptions)
-3. **Generate descriptions** at `/u/generate`:
-   - Paste vehicle details from your DMS or website
-   - Add special notes (optional)
-   - Click "Generate Description"
-   - Copy the result to your clipboard
-
-### For Admins
-
-1. Navigate to `/a/dealers` to view:
-   - Total dealers and active count
-   - Total generations across all dealers
-   - Table of all dealers with generation counts
-2. Future features (coming soon):
-   - Prompt editor at `/a/prompts`
-   - Usage logs at `/a/logs`
-   - Dealer impersonation
-
-## Database Schema
-
-The database includes three main tables:
-
-### `prompts`
-Stores AI system prompts for description generation
-- `id`, `name`, `content`, `is_active`
-- Default prompt included with placeholders: `{{VEHICLE_DETAILS}}`, `{{SPECIAL_NOTES}}`, `{{CLOSING_PARAGRAPH}}`, `{{DESCRIPTION_LENGTH}}`
-
-### `dealers`
-Stores dealership information and settings
-- `id`, `clerk_org_id` (links to Clerk Organization)
-- `name`, `dealership_name`, `logo_url`
-- `language` (for future multi-language support: en, es, fr, de)
-- `closing_paragraph`, `description_length`
-- `status` (active, suspended, inactive)
-
-### `usage_logs`
-Tracks all AI generation requests
-- `id`, `clerk_user_id`, `clerk_org_id`, `dealer_id`
-- `input_data`, `output_text`, `output_length`, `tokens_used`
-- `created_at`
-
-See `SAFE_DATABASE_SCHEMA.sql` for complete schema with indexes, RLS policies, and triggers.
-
-## API Routes
-
-### User API Routes (Authenticated)
-- `POST /api/chat` - Generate description via OpenAI
-- `GET /api/dealer/info` - Get dealership branding for navigation
-- `GET /api/dealer/settings` - Get dealer settings
-- `POST /api/dealer/settings` - Update dealer settings
-
-### Admin API Routes (Admin Only)
-- `GET /api/admin/dealers` - List all dealers with generation counts
-- `POST /api/admin/dealers` - Create new dealer (future)
+---
 
 ## Security
 
-- **Row Level Security (RLS)** enabled on all Supabase tables
-- **Clerk** handles authentication and session management
-- **Middleware** protects routes:
-  - `/u/*` requires authentication
-  - `/a/*` requires admin user ID in `ADMIN_USER_IDS`
-  - Redirects unauthenticated users to landing page
-- **API routes** verify authentication before processing
-- **Service role key** only used server-side (never exposed to client)
-- **Future-proof route checking** with trailing slashes (`/a/`, `/u/`)
+- ✅ Row Level Security (RLS) on all database tables
+- ✅ Clerk handles authentication and session management
+- ✅ Middleware protects all authenticated routes
+- ✅ API routes verify authentication before processing
+- ✅ Service role key never exposed to client
+- ✅ Organization-scoped data access
 
-## Deployment to Vercel
-
-### Quick Deploy
-
-1. Push your code to GitHub
-2. Go to https://vercel.com
-3. Import your repository
-4. Add all environment variables from `.env.local`
-5. Deploy
-
-### Environment Variables on Vercel
-
-Add these in Vercel Project Settings → Environment Variables:
-
-```
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-CLERK_SECRET_KEY
-OPENAI_API_KEY
-NEXT_PUBLIC_SUPABASE_URL
-NEXT_PUBLIC_SUPABASE_ANON_KEY
-SUPABASE_SERVICE_ROLE_KEY
-ADMIN_USER_IDS
-```
-
-## Roadmap
-
-### High Priority
-- Prompt editor for admins (`/a/prompts`)
-- User management in settings (invite/remove org members)
-- Usage logs page (`/a/logs`)
-
-### Medium Priority
-- Admin impersonation feature
-- Create dealer functionality in admin panel
-- Bulk description generation
-
-### Low Priority
-- Logo file upload (instead of URL)
-- Custom color themes per dealership
-- CSV import for batch processing
-- Description history and favorites
-- Multi-language interface support
-- API for third-party integrations
+---
 
 ## Troubleshooting
 
-### "auth is not a function" error
-- Make sure you're using `auth()` from `@clerk/nextjs/server` in API routes (server-side)
-- Use `useUser()` hook in client components
+**Can't access admin panel?**
+- Verify you're a member of SynergyMedia org in Clerk
+- Check `ADMIN_ORG_ID` and `NEXT_PUBLIC_ADMIN_ORG_ID` are set
+- Restart dev server after changing env vars
 
-### Database errors about missing columns
-- Run `SAFE_DATABASE_SCHEMA.sql` in Supabase SQL Editor
-- This script safely adds missing columns without errors
+**Clerk authentication errors?**
+- Verify API keys are correct
+- Check authorized domains in Clerk Dashboard
+- Restart dev server
 
-### Can't access admin panel
-- Check that your Clerk user ID is in `ADMIN_USER_IDS` in `.env.local`
-- Restart dev server after changing environment variables
-- User ID must start with `user_` (not org ID)
+**Database connection issues?**
+- Check Supabase project is not paused
+- Verify API keys are correct
+- Run `SAFE_DATABASE_SCHEMA.sql` if tables are missing
 
-### Logo not showing in navigation
-- Verify logo URL is accessible and valid
-- Recommended format: 3:1 aspect ratio (e.g., 300x100px)
-- Use PNG or SVG with transparent background
+For more troubleshooting, see [docs/SETUP.md](./docs/SETUP.md#troubleshooting).
+
+---
+
+## Documentation
+
+All documentation is in the [`/docs`](./docs) folder:
+
+- **[SETUP.md](./docs/SETUP.md)** - Complete installation and configuration guide
+- **[DEPLOYMENT_CHECKLIST.md](./docs/DEPLOYMENT_CHECKLIST.md)** - Step-by-step deployment to Vercel
+- **[TEST_PLAN.md](./docs/TEST_PLAN.md)** - Comprehensive testing checklist (~150 test cases)
+- **[ONBOARDING_SETUP.md](./docs/ONBOARDING_SETUP.md)** - Onboarding flow and architecture
+- **[IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md)** - Original implementation plan
+- **[RESTRUCTURE_SUMMARY.md](./docs/RESTRUCTURE_SUMMARY.md)** - Architecture changes summary
+
+---
+
+## Roadmap
+
+### Planned Features
+
+- [ ] Prompt editor for admins
+- [ ] Usage logs page with filtering
+- [ ] User management (invite/remove org members)
+- [ ] Bulk description generation
+- [ ] Description history and favorites
+- [ ] CSV import for batch processing
+- [ ] Custom color themes per dealership
+- [ ] API for third-party integrations
+
+---
 
 ## Support
 
-For issues or questions, please open an issue in the repository.
+For issues or questions:
+- Review documentation in [`/docs`](./docs)
+- Check [troubleshooting section](#troubleshooting)
+- Open an issue on GitHub
+
+---
 
 ## License
 

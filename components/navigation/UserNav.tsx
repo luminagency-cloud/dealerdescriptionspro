@@ -64,6 +64,16 @@ export default function UserNav() {
                   Dealers
                 </Link>
                 <Link
+                  href="/a/logs"
+                  className={`text-sm font-medium transition-colors ${
+                    pathname === '/a/logs'
+                      ? 'text-blue-600'
+                      : 'text-gray-700 hover:text-blue-600'
+                  }`}
+                >
+                  Logs
+                </Link>
+                <Link
                   href="/a/settings"
                   className={`text-sm font-medium transition-colors ${
                     pathname === '/a/settings'
@@ -71,7 +81,7 @@ export default function UserNav() {
                       : 'text-gray-700 hover:text-blue-600'
                   }`}
                 >
-                  Admin Settings
+                  Settings
                 </Link>
               </>
             ) : (

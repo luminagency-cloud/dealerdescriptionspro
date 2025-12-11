@@ -15,7 +15,8 @@
       "Bash(git commit -m \"$(cat <<''EOF''\nFix Clerk auth import for Vercel deployment\n\n- Update auth imports from ''@clerk/nextjs'' to ''@clerk/nextjs/server''\n- Fix clerkClient usage to await function call\n- Add NEXT_PUBLIC_ADMIN_ORG_ID for client-side admin check\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
       "Bash(git commit:*)",
       "Bash(git mv:*)",
-      "Bash(psql:*)"
+      "Bash(psql:*)",
+      "Bash(rm:*)"
     ],
     "deny": [],
     "ask": []

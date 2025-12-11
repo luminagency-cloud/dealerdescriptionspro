@@ -146,33 +146,12 @@ export async function POST(req: NextRequest) {
       }, { status: 409 })
     }
 
-    // Step 1: Create or find the dealer user first
-    let clerkUserId: string
-    try {
-      const existingUsers = await client.users.getUserList({ emailAddress: [userEmail] })
-
-      if (existingUsers.data.length > 0) {
-        // User exists
-        clerkUserId = existingUsers.data[0].id
-      } else {
-        // Create new user
-        const newUser = await client.users.createUser({
-          emailAddress: [userEmail],
-          firstName: userName || dealershipName.split(' ')[0],
-        })
-        clerkUserId = newUser.id
-      }
-    } catch (userError) {
-      console.error('Error creating/finding user:', userError)
-      return NextResponse.json({ error: 'Failed to create user' }, { status: 500 })
-    }
-
-    // Step 2: Create organization with the dealer user as creator
+    // Step 1: Create organization first (without user requirement)
     let organization
     try {
       organization = await client.organizations.createOrganization({
         name: dealershipName,
-        createdBy: clerkUserId, // Dealer user creates their own org
+        createdBy: userId, // Admin creates the org
       })
     } catch (orgError) {
       console.error('Error creating organization:', orgError)
@@ -182,12 +161,31 @@ export async function POST(req: NextRequest) {
       }, { status: 500 })
     }
 
-    // Add user to organization as admin
-    await client.organizations.createOrganizationMembership({
-      organizationId: organization.id,
-      userId: clerkUserId,
-      role: 'org:admin',
-    })
+    // Step 2: Send invitation to dealer email
+    let invitationId: string | undefined
+    try {
+      const invitation = await client.invitations.createInvitation({
+        emailAddress: userEmail,
+        publicMetadata: {
+          dealershipName: dealershipName,
+        },
+        redirectUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/u/generate`,
+      })
+
+      // Add them to the organization via invitation
+      await client.organizations.createOrganizationInvitation({
+        organizationId: organization.id,
+        inviterUserId: userId,
+        emailAddress: userEmail,
+        role: 'org:admin',
+      })
+
+      invitationId = invitation.id
+    } catch (inviteError) {
+      console.error('Error sending invitation:', inviteError)
+      // Don't fail - org is created, just log the error
+      console.warn('Organization created but invitation failed. Dealer can be manually invited.')
+    }
 
     // Create dealer record in database
     const { data: dealer, error: dbError } = await supabaseAdmin
@@ -209,7 +207,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Failed to create dealer record' }, { status: 500 })
     }
 
-    return NextResponse.json({ dealer, organization, userId: clerkUserId })
+    return NextResponse.json({
+      dealer,
+      organization,
+      invitationSent: !!invitationId,
+      message: invitationId
+        ? `Dealer created successfully. Invitation email sent to ${userEmail}`
+        : 'Dealer created. Please manually invite user via Clerk Dashboard.'
+    })
   } catch (error: any) {
     console.error('Error in create dealer route:', error)
     return NextResponse.json({

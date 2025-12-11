@@ -1,11 +1,12 @@
 'use client'
 
-import { SignInButton, SignUpButton, useUser } from '@clerk/nextjs'
+import { SignInButton, SignUpButton, useUser, useOrganization } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
 export default function Home() {
   const { isSignedIn, isLoaded, user } = useUser()
+  const { organization } = useOrganization()
   const router = useRouter()
 
   // Redirect authenticated users to appropriate dashboard
@@ -15,20 +16,28 @@ export default function Home() {
       const hasOrg = user?.organizationMemberships && user.organizationMemberships.length > 0
 
       if (hasOrg) {
-        // Check if user is in the admin org
         const ADMIN_ORG_ID = process.env.NEXT_PUBLIC_ADMIN_ORG_ID || ''
+
+        // Get the user's CURRENTLY SELECTED organization from Clerk
+        let currentOrgId = organization?.id
+
+        // If no org is currently selected, default to their first org
+        if (!currentOrgId && user?.organizationMemberships?.[0]) {
+          currentOrgId = user.organizationMemberships[0].organization.id
+        }
 
         // Debug logging
         console.log('ADMIN_ORG_ID:', ADMIN_ORG_ID)
-        console.log('User orgs:', user.organizationMemberships?.map(m => m.organization.id))
+        console.log('Current active org ID:', currentOrgId)
+        console.log('All user orgs:', user.organizationMemberships?.map(m => m.organization.id))
 
-        const isAdmin = user.organizationMemberships?.some(
-          (membership) => membership.organization.id === ADMIN_ORG_ID
-        )
+        // Only route to admin if their org is the admin org AND it's explicitly set
+        // Empty string check prevents false positives when both are undefined/empty
+        const isCurrentOrgAdmin = currentOrgId && ADMIN_ORG_ID && currentOrgId === ADMIN_ORG_ID
 
-        console.log('Is admin?', isAdmin)
+        console.log('Is current org admin?', isCurrentOrgAdmin)
 
-        if (isAdmin) {
+        if (isCurrentOrgAdmin) {
           router.push('/a/dealers')
         } else {
           router.push('/u/generate')
@@ -37,7 +46,7 @@ export default function Home() {
         router.push('/u/onboarding')
       }
     }
-  }, [isLoaded, isSignedIn, user, router])
+  }, [isLoaded, isSignedIn, user, organization, router])
 
   // Show loading state while checking auth
   if (!isLoaded) {

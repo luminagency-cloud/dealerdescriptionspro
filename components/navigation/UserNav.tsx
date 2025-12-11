@@ -1,6 +1,6 @@
 'use client'
 
-import { UserButton, useUser } from '@clerk/nextjs'
+import { UserButton, useUser, useClerk } from '@clerk/nextjs'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -136,6 +136,7 @@ export default function UserNav() {
             {/* User Button with Logout */}
             <UserButton
               afterSignOutUrl="/"
+              afterMultiSessionSingleSignOutUrl="/"
               appearance={{
                 elements: {
                   avatarBox: "w-10 h-10"

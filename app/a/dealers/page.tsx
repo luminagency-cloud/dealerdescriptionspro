@@ -90,10 +90,11 @@ export default function AdminDealersPage() {
       })
 
       if (response.ok) {
+        const result = await response.json()
         setShowAddModal(false)
         setNewDealer({ dealershipName: '', userEmail: '', userName: '' })
         loadDealers()
-        alert('Dealer created successfully!')
+        alert(result.message || 'Dealer created successfully!')
       } else {
         const error = await response.json()
         if (error.suggestions && error.suggestions.length > 0) {
@@ -229,7 +230,7 @@ export default function AdminDealersPage() {
                   <tbody className="divide-y">
                     {dealers.map((dealer) => (
                       <tr key={dealer.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-medium">
+                        <td className="px-4 py-3 font-medium text-gray-900">
                           {dealer.dealership_name || <span className="text-gray-400">Not set</span>}
                         </td>
                         <td className="px-4 py-3 text-gray-600 text-sm font-mono">{dealer.clerk_org_id}</td>

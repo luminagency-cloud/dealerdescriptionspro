@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
     if (error) {
       console.error('Error fetching dealers:', error)
       return NextResponse.json(
-        { error: 'Failed to fetch dealers' },
+        { error: 'Failed to fetch dealers', details: error.message, code: error.code },
         { status: 500 }
       )
     }
@@ -62,10 +62,10 @@ export async function GET(req: NextRequest) {
     )
 
     return NextResponse.json(dealersWithCounts)
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in dealers route:', error)
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: 'Internal server error', details: error?.message || String(error) },
       { status: 500 }
     )
   }
@@ -97,19 +97,62 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Dealership name and user email are required' }, { status: 400 })
     }
 
-    // Create organization in Clerk
-    const organization = await client.organizations.createOrganization({
-      name: dealershipName,
-      createdBy: userId, // Admin creates it
+    // Check for exact match
+    const { data: exactMatch } = await supabaseAdmin
+      .from('dealers')
+      .select('id, dealership_name')
+      .eq('dealership_name', dealershipName)
+      .single()
+
+    if (exactMatch) {
+      return NextResponse.json({
+        error: 'A dealer with this exact name already exists',
+        existingDealer: exactMatch
+      }, { status: 409 })
+    }
+
+    // Check for similar names (fuzzy match)
+    const { data: allDealers } = await supabaseAdmin
+      .from('dealers')
+      .select('id, dealership_name')
+      .neq('clerk_org_id', ADMIN_ORG_ID)
+
+    // Simple similarity check: normalize and compare
+    const normalize = (str: string) => str.toLowerCase().replace(/[^a-z0-9]/g, '')
+    const normalizedInput = normalize(dealershipName)
+
+    const similarDealers = (allDealers || []).filter(dealer => {
+      const normalizedExisting = normalize(dealer.dealership_name)
+
+      // Check if one contains the other
+      if (normalizedInput.includes(normalizedExisting) || normalizedExisting.includes(normalizedInput)) {
+        return true
+      }
+
+      // Calculate Levenshtein-like similarity (simple version)
+      const longer = normalizedInput.length > normalizedExisting.length ? normalizedInput : normalizedExisting
+      const shorter = normalizedInput.length > normalizedExisting.length ? normalizedExisting : normalizedInput
+      const editDistance = [...longer].filter((char, i) => shorter[i] !== char).length
+      const similarity = 1 - editDistance / longer.length
+
+      return similarity > 0.8 // 80% similar
     })
 
-    // Create user in Clerk if email doesn't exist
+    if (similarDealers.length > 0) {
+      return NextResponse.json({
+        error: 'Similar dealer names found. Did you mean one of these?',
+        suggestions: similarDealers.map(d => d.dealership_name),
+        hint: 'If this is a new dealer, please use a more distinctive name.'
+      }, { status: 409 })
+    }
+
+    // Step 1: Create or find the dealer user first
     let clerkUserId: string
     try {
       const existingUsers = await client.users.getUserList({ emailAddress: [userEmail] })
 
       if (existingUsers.data.length > 0) {
-        // User exists, just add them to org
+        // User exists
         clerkUserId = existingUsers.data[0].id
       } else {
         // Create new user
@@ -121,9 +164,22 @@ export async function POST(req: NextRequest) {
       }
     } catch (userError) {
       console.error('Error creating/finding user:', userError)
-      // Clean up org if user creation fails
-      await client.organizations.deleteOrganization(organization.id)
       return NextResponse.json({ error: 'Failed to create user' }, { status: 500 })
+    }
+
+    // Step 2: Create organization with the dealer user as creator
+    let organization
+    try {
+      organization = await client.organizations.createOrganization({
+        name: dealershipName,
+        createdBy: clerkUserId, // Dealer user creates their own org
+      })
+    } catch (orgError) {
+      console.error('Error creating organization:', orgError)
+      return NextResponse.json({
+        error: 'Failed to create organization',
+        details: orgError instanceof Error ? orgError.message : String(orgError)
+      }, { status: 500 })
     }
 
     // Add user to organization as admin
@@ -154,8 +210,12 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ dealer, organization, userId: clerkUserId })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in create dealer route:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return NextResponse.json({
+      error: 'Internal server error',
+      details: error?.message || String(error),
+      stack: error?.stack
+    }, { status: 500 })
   }
 }

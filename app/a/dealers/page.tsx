@@ -96,7 +96,13 @@ export default function AdminDealersPage() {
         alert('Dealer created successfully!')
       } else {
         const error = await response.json()
-        alert(error.error || 'Failed to create dealer')
+        if (error.suggestions && error.suggestions.length > 0) {
+          // Show suggestions for similar names
+          const suggestionList = error.suggestions.join('\n• ')
+          alert(`${error.error}\n\nExisting dealers:\n• ${suggestionList}\n\n${error.hint}`)
+        } else {
+          alert(error.error || 'Failed to create dealer')
+        }
       }
     } catch (error) {
       console.error('Failed to create dealer:', error)

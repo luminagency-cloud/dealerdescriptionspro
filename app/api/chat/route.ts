@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/db/supabase'
+import { cookies } from 'next/headers'
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -33,18 +34,38 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'System configuration error' }, { status: 500 })
     }
 
-    // Fetch dealer settings (closing paragraph & length) if user has an org
+    // Check if admin is impersonating a dealer
+    const cookieStore = await cookies()
+    const impersonatingDealerId = cookieStore.get('impersonating_dealer_id')?.value
+
+    // Fetch dealer settings (closing paragraph & length)
     let closingParagraph = 'This vehicle is available at our dealership, where we\'re committed to providing quality pre-owned vehicles and straightforward pricing. Contact us today to schedule a test drive or learn more about our current inventory.'
     let descriptionLength = 750
+    let dealerId = null
 
-    if (orgId) {
+    if (impersonatingDealerId) {
+      // Use impersonated dealer's settings
       const { data: dealer } = await supabaseAdmin
         .from('dealers')
-        .select('closing_paragraph, description_length')
+        .select('id, closing_paragraph, description_length')
+        .eq('id', impersonatingDealerId)
+        .single()
+
+      if (dealer) {
+        dealerId = dealer.id
+        closingParagraph = dealer.closing_paragraph
+        descriptionLength = dealer.description_length
+      }
+    } else if (orgId) {
+      // Use user's org dealer settings
+      const { data: dealer } = await supabaseAdmin
+        .from('dealers')
+        .select('id, closing_paragraph, description_length')
         .eq('clerk_org_id', orgId)
         .single()
 
       if (dealer) {
+        dealerId = dealer.id
         closingParagraph = dealer.closing_paragraph
         descriptionLength = dealer.description_length
       }
@@ -89,20 +110,6 @@ export async function POST(req: NextRequest) {
     // Save to usage_logs
     const inputData = `Vehicle Details: ${vehicleDetails.substring(0, 500)}${vehicleDetails.length > 500 ? '...' : ''}`
     const outputLength = description.split(/\s+/).length
-
-    // Get dealer_id from dealers table
-    let dealerId = null
-    if (orgId) {
-      const { data: dealer } = await supabaseAdmin
-        .from('dealers')
-        .select('id')
-        .eq('clerk_org_id', orgId)
-        .single()
-
-      if (dealer) {
-        dealerId = dealer.id
-      }
-    }
 
     await supabaseAdmin.from('usage_logs').insert({
       clerk_user_id: userId,

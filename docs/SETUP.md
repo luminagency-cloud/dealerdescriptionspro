@@ -183,15 +183,33 @@ NEXT_PUBLIC_ADMIN_ORG_ID=org_xxxxx
 - `closing_paragraph` - Custom closing text
 - `description_length` - Target word count (default: 750)
 - `status` - active, suspended, or inactive
+- `created_at` - Timestamp
+- `updated_at` - Timestamp
 
-**descriptions table:**
-- Stores generated descriptions
-- Links to dealer via `dealer_id`
-- Tracks tokens used
+**prompts table:**
+- `id` - UUID primary key
+- `name` - Prompt name (e.g., "Master Prompt")
+- `content` - The system prompt template with placeholders
+- `is_active` - Boolean (only one active prompt at a time)
+- `created_at` - Timestamp
+- `updated_at` - Timestamp
+- **Placeholders:** `{{CLOSING_PARAGRAPH}}`, `{{DESCRIPTION_LENGTH}}`
 
 **usage_logs table:**
-- Audit trail of all actions
-- Links to dealer via `dealer_id`
+- `id` - UUID primary key
+- `clerk_user_id` - User who generated the description
+- `clerk_org_id` - Organization context
+- `dealer_id` - Foreign key to dealers table (nullable)
+- `input_data` - Vehicle details (truncated)
+- `output_text` - Generated description
+- `output_length` - Word count of description
+- `tokens_used` - OpenAI tokens consumed
+- `created_at` - Timestamp
+
+**Key Relationships:**
+- Each dealer is linked to a Clerk organization via `clerk_org_id`
+- Usage logs track which dealer generated each description
+- Prompts are managed by admins and used globally for all generations
 
 ---
 
@@ -257,6 +275,13 @@ Server will start at `http://localhost:3000`
 1. Sign in with an account that's in SynergyMedia org
 2. You should be redirected to `/a/dealers` (admin dashboard)
 3. Regular users go to `/u/generate` (user dashboard)
+
+**Admin Routes:**
+- `/a/dealers` - View all dealerships and usage stats
+- `/a/settings` - Manage system prompt and global settings
+- `/a/logs` - View usage logs and audit trail
+
+**Important:** Admin access is granted to any user who is a member of the SynergyMedia organization, regardless of which org is currently active.
 
 ### 4. Test Description Generation
 

@@ -36,9 +36,7 @@ export async function POST(req: NextRequest) {
       .from('dealers')
       .insert({
         clerk_org_id: organization.id,
-        name: dealershipName,
         dealership_name: dealershipName,
-        logo_url: '',
         closing_paragraph: "Contact us today to schedule a test drive and experience this exceptional vehicle firsthand. Our knowledgeable sales team is ready to answer any questions and help you find your perfect match.",
         description_length: 750,
         status: 'active',

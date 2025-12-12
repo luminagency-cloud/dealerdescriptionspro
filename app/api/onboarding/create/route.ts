@@ -5,7 +5,7 @@ import { supabaseAdmin } from '@/lib/db/supabase'
 // POST - Create new organization and dealer record
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth()
+    const { userId } = await auth()
 
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     await clerk.organizations.createOrganizationMembership({
       organizationId: organization.id,
       userId: userId,
-      role: 'admin',
+      role: 'org:admin',
     })
 
     // Create dealer record in database
@@ -56,8 +56,12 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ success: true, dealer, organization })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in create dealership route:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return NextResponse.json({
+      error: 'Internal server error',
+      details: error?.message || String(error),
+      stack: process.env.NODE_ENV === 'development' ? error?.stack : undefined
+    }, { status: 500 })
   }
 }

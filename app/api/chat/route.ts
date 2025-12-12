@@ -11,7 +11,7 @@ const openai = new OpenAI({
 export async function POST(req: NextRequest) {
   try {
     // Verify user is authenticated
-    const { userId, orgId } = auth()
+    const { userId, orgId } = await auth()
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }

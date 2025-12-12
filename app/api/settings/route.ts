@@ -5,7 +5,7 @@ import { supabase } from '@/lib/db/supabase'
 // GET dealer settings
 export async function GET(req: NextRequest) {
   try {
-    const { userId } = auth()
+    const { userId } = await auth()
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
 // POST/UPDATE dealer settings
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth()
+    const { userId } = await auth()
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }

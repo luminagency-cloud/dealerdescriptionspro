@@ -4,7 +4,7 @@ import { auth, clerkClient } from '@clerk/nextjs/server'
 // POST - Join existing organization
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth()
+    const { userId } = await auth()
 
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -17,12 +17,11 @@ export async function POST(req: NextRequest) {
     }
 
     // Add user to the organization
-    // Note: This creates a membership but might need admin approval depending on Clerk settings
     const clerk = await clerkClient()
     await clerk.organizations.createOrganizationMembership({
       organizationId: orgId,
       userId: userId,
-      role: 'basic_member', // Standard user role
+      role: 'org:member', // Standard user role
     })
 
     return NextResponse.json({ success: true })
@@ -37,6 +36,10 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    return NextResponse.json({ error: 'Failed to join organization' }, { status: 500 })
+    return NextResponse.json({
+      error: 'Failed to join organization',
+      details: error?.message || String(error),
+      stack: process.env.NODE_ENV === 'development' ? error?.stack : undefined
+    }, { status: 500 })
   }
 }

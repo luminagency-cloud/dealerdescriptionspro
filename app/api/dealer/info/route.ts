@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/db/supabase'
 
 export async function GET() {
   try {
-    const { userId, orgId } = auth()
+    const { userId, orgId } = await auth()
 
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

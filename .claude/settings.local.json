@@ -18,7 +18,13 @@
       "Bash(psql:*)",
       "Bash(rm:*)",
       "Bash(echo:*)",
-      "Bash(git tag:*)"
+      "Bash(git tag:*)",
+      "Write(*.ts)",
+      "Edit(*.ts)",
+      "Write(*.tsx)",
+      "Edit(*.tsx)",
+      "Write(*.md)",
+      "Edit(*.md)"
     ],
     "deny": [],
     "ask": []

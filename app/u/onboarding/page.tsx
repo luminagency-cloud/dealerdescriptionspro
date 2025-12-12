@@ -119,7 +119,7 @@ export default function OnboardingPage() {
               <select
                 value={selectedOption}
                 onChange={(e) => setSelectedOption(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
               >
                 <option value="new">→ Create New Dealership</option>
                 {dealers.map((dealer) => (
@@ -141,7 +141,7 @@ export default function OnboardingPage() {
                   value={newDealershipName}
                   onChange={(e) => setNewDealershipName(e.target.value)}
                   placeholder="e.g., Smith Auto Group"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white"
                   required
                 />
                 <p className="text-sm text-gray-600 mt-1">

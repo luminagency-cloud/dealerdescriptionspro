@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useUser } from '@clerk/nextjs'
+import { useUser, useOrganizationList } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 
 interface Dealer {
@@ -12,6 +12,7 @@ interface Dealer {
 
 export default function OnboardingPage() {
   const { user, isLoaded } = useUser()
+  const { setActive } = useOrganizationList()
   const router = useRouter()
   const [dealers, setDealers] = useState<Dealer[]>([])
   const [loading, setLoading] = useState(true)
@@ -52,6 +53,8 @@ export default function OnboardingPage() {
     setError('')
 
     try {
+      let orgId: string
+
       if (selectedOption === 'new') {
         if (!newDealershipName.trim()) {
           setError('Please enter a dealership name')
@@ -70,6 +73,9 @@ export default function OnboardingPage() {
           const data = await response.json()
           throw new Error(data.error || 'Failed to create dealership')
         }
+
+        const data = await response.json()
+        orgId = data.organization.id
       } else {
         // Join existing org
         const response = await fetch('/api/onboarding/join', {
@@ -82,10 +88,21 @@ export default function OnboardingPage() {
           const data = await response.json()
           throw new Error(data.error || 'Failed to join dealership')
         }
+
+        orgId = selectedOption
       }
 
-      // Reload the page to trigger Clerk to update the session with new org
-      window.location.href = '/u/generate'
+      // CRITICAL FIX: Set the active organization in Clerk before redirecting
+      // This ensures the session has the orgId when the next page loads
+      if (setActive) {
+        await setActive({ organization: orgId })
+      }
+
+      // Small delay to ensure Clerk updates the session
+      await new Promise(resolve => setTimeout(resolve, 500))
+
+      // Navigate using Next.js router (better than window.location)
+      router.push('/u/generate')
     } catch (err: any) {
       console.error('Onboarding error:', err)
       setError(err.message || 'Something went wrong')

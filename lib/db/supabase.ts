@@ -19,69 +19,122 @@ export const supabaseAdmin = createClient(
   }
 )
 
-// Database types for TypeScript
+// Database types for TypeScript - UPDATED to match actual schema
 export type Database = {
   public: {
     Tables: {
       dealers: {
         Row: {
           id: string
-          clerk_user_id: string
-          name: string
-          email: string
-          settings: DealerSettings
+          clerk_org_id: string
+          dealership_name: string
+          closing_paragraph: string
+          description_length: number
           created_at: string
           updated_at: string
-          status: 'active' | 'inactive'
+          logo_url: string
+          language: 'en' | 'es' | 'fr' | 'de'
+          status: 'active' | 'inactive' | 'suspended'
         }
-        Insert: Omit<Database['public']['Tables']['dealers']['Row'], 'id' | 'created_at' | 'updated_at'>
-        Update: Partial<Database['public']['Tables']['dealers']['Insert']>
+        Insert: {
+          id?: string
+          clerk_org_id: string
+          dealership_name: string
+          closing_paragraph?: string
+          description_length?: number
+          created_at?: string
+          updated_at?: string
+          logo_url?: string
+          language?: 'en' | 'es' | 'fr' | 'de'
+          status?: 'active' | 'inactive' | 'suspended'
+        }
+        Update: {
+          id?: string
+          clerk_org_id?: string
+          dealership_name?: string
+          closing_paragraph?: string
+          description_length?: number
+          created_at?: string
+          updated_at?: string
+          logo_url?: string
+          language?: 'en' | 'es' | 'fr' | 'de'
+          status?: 'active' | 'inactive' | 'suspended'
+        }
       }
-      generations: {
+      prompts: {
         Row: {
           id: string
-          dealer_id: string
-          vehicle_data: VehicleData
-          generated_description: string
+          name: string
+          content: string
+          is_active: boolean
           created_at: string
+          updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['generations']['Row'], 'id' | 'created_at'>
-        Update: Partial<Database['public']['Tables']['generations']['Insert']>
+        Insert: {
+          id?: string
+          name: string
+          content: string
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          content?: string
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
       }
       usage_logs: {
         Row: {
           id: string
-          dealer_id: string
-          action: string
-          details: string
+          clerk_user_id: string
+          clerk_org_id: string
+          dealer_id: string | null
+          input_data: string | null
+          output_text: string | null
+          output_length: number | null
+          tokens_used: number | null
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['usage_logs']['Row'], 'id' | 'created_at'>
-        Update: Partial<Database['public']['Tables']['usage_logs']['Insert']>
+        Insert: {
+          id?: string
+          clerk_user_id: string
+          clerk_org_id: string
+          dealer_id?: string | null
+          input_data?: string | null
+          output_text?: string | null
+          output_length?: number | null
+          tokens_used?: number | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          clerk_user_id?: string
+          clerk_org_id?: string
+          dealer_id?: string | null
+          input_data?: string | null
+          output_text?: string | null
+          output_length?: number | null
+          tokens_used?: number | null
+          created_at?: string
+        }
       }
     }
   }
 }
 
-export interface DealerSettings {
-  tone: 'professional' | 'enthusiastic' | 'luxury' | 'casual'
-  lengthPreference: 'short' | 'medium' | 'long'
-  includeFeatures: boolean
-  includePricing: boolean
-  emphasizeCondition: boolean
-  customKeywords: string
-  brandVoice: string
-}
+// Type exports for convenience
+export type Dealer = Database['public']['Tables']['dealers']['Row']
+export type DealerInsert = Database['public']['Tables']['dealers']['Insert']
+export type DealerUpdate = Database['public']['Tables']['dealers']['Update']
 
-export interface VehicleData {
-  year: string
-  make: string
-  model: string
-  trim?: string
-  mileage?: string
-  color?: string
-  condition: string
-  features?: string
-  price?: string
-  additionalNotes?: string
-}
+export type Prompt = Database['public']['Tables']['prompts']['Row']
+export type PromptInsert = Database['public']['Tables']['prompts']['Insert']
+export type PromptUpdate = Database['public']['Tables']['prompts']['Update']
+
+export type UsageLog = Database['public']['Tables']['usage_logs']['Row']
+export type UsageLogInsert = Database['public']['Tables']['usage_logs']['Insert']
+export type UsageLogUpdate = Database['public']['Tables']['usage_logs']['Update']

@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth, clerkClient } from '@clerk/nextjs/server'
-import { supabaseAdmin } from '@/lib/db/supabase'
 
-// POST - Create new organization and dealer record
+// POST - Create new organization (webhook will create dealer record)
 export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth()
@@ -24,38 +23,16 @@ export async function POST(req: NextRequest) {
       createdBy: userId,
     })
 
-    // Add user to the organization as admin
-    await clerk.organizations.createOrganizationMembership({
-      organizationId: organization.id,
-      userId: userId,
-      role: 'org:admin',
+    console.log('[ONBOARDING] Created organization:', organization.id, dealershipName)
+
+    // Note: createdBy automatically adds the user as a member
+    // Webhook will create the dealer record in the database
+
+    return NextResponse.json({ 
+      success: true, 
+      organization,
+      message: 'Organization created. Dealer record will be synced automatically.'
     })
-
-    // Create dealer record in database
-    const { data: dealer, error: dbError } = await supabaseAdmin
-      .from('dealers')
-      .insert({
-        clerk_org_id: organization.id,
-        dealership_name: dealershipName,
-        closing_paragraph: "Contact us today to schedule a test drive and experience this exceptional vehicle firsthand. Our knowledgeable sales team is ready to answer any questions and help you find your perfect match.",
-        description_length: 750,
-        status: 'active',
-      })
-      .select()
-      .single()
-
-    if (dbError) {
-      console.error('Error creating dealer record:', dbError)
-      // Try to clean up the Clerk org if DB insert fails
-      try {
-        await clerk.organizations.deleteOrganization(organization.id)
-      } catch (cleanupError) {
-        console.error('Failed to cleanup Clerk org after DB error:', cleanupError)
-      }
-      return NextResponse.json({ error: 'Failed to create dealer record' }, { status: 500 })
-    }
-
-    return NextResponse.json({ success: true, dealer, organization })
   } catch (error: any) {
     console.error('Error in create dealership route:', error)
     return NextResponse.json({

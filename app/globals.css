@@ -17,6 +17,19 @@
   h1, h2, h3, h4, h5, h6 {
     @apply text-gray-900 font-semibold;
   }
+
+  /* FIX: Form elements - FORCE dark text on light backgrounds */
+  input,
+  textarea,
+  select {
+    @apply text-gray-900 bg-white;
+  }
+
+  /* Make sure placeholder text is visible too */
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-gray-400;
+  }
 }
 
 @layer utilities {

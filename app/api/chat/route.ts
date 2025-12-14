@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
 
     await supabaseAdmin.from('usage_logs').insert({
       clerk_user_id: userId,
-      clerk_org_id: orgId || 'no_org',
+      clerk_org_id: orgId,
       dealer_id: dealerId,
       input_data: inputData,
       output_text: description,

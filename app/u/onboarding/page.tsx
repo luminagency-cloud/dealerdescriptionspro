@@ -69,12 +69,13 @@ export default function OnboardingPage() {
           body: JSON.stringify({ dealershipName: newDealershipName }),
         })
 
+        const data = await response.json()
+
         if (!response.ok) {
-          const data = await response.json()
-          throw new Error(data.error || 'Failed to create dealership')
+          // Show detailed error from API
+          throw new Error(data.details || data.error || 'Failed to create dealership')
         }
 
-        const data = await response.json()
         orgId = data.organization.id
       } else {
         // Join existing org
@@ -86,14 +87,13 @@ export default function OnboardingPage() {
 
         if (!response.ok) {
           const data = await response.json()
-          throw new Error(data.error || 'Failed to join dealership')
+          throw new Error(data.details || data.error || 'Failed to join dealership')
         }
 
         orgId = selectedOption
       }
 
-      // CRITICAL FIX: Set the active organization in Clerk before redirecting
-      // This ensures the session has the orgId when the next page loads
+      // Set the active organization in Clerk before redirecting
       if (setActive) {
         await setActive({ organization: orgId })
       }
@@ -101,11 +101,11 @@ export default function OnboardingPage() {
       // Small delay to ensure Clerk updates the session
       await new Promise(resolve => setTimeout(resolve, 500))
 
-      // Navigate using Next.js router (better than window.location)
+      // Navigate using Next.js router
       router.push('/u/generate')
     } catch (err: any) {
       console.error('Onboarding error:', err)
-      setError(err.message || 'Something went wrong')
+      setError(err.message || 'Something went wrong. Please try again.')
       setSubmitting(false)
     }
   }
@@ -136,7 +136,7 @@ export default function OnboardingPage() {
               <select
                 value={selectedOption}
                 onChange={(e) => setSelectedOption(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white"
               >
                 <option value="new">→ Create New Dealership</option>
                 {dealers.map((dealer) => (
@@ -147,7 +147,7 @@ export default function OnboardingPage() {
               </select>
             </div>
 
-            {/* New Dealership Name Input */}
+            {/* New Dealership Name Input - FIXED: Dark text, white background */}
             {selectedOption === 'new' && (
               <div>
                 <label className="block text-sm font-medium text-gray-900 mb-2">
@@ -158,7 +158,8 @@ export default function OnboardingPage() {
                   value={newDealershipName}
                   onChange={(e) => setNewDealershipName(e.target.value)}
                   placeholder="e.g., Smith Auto Group"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white placeholder-gray-400"
+                  style={{ color: '#111827' }}
                   required
                 />
                 <p className="text-sm text-gray-600 mt-1">
@@ -167,10 +168,11 @@ export default function OnboardingPage() {
               </div>
             )}
 
-            {/* Error Message */}
+            {/* Error Message - FIXED: Better error display */}
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                {error}
+              <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+                <p className="text-sm font-semibold text-red-800">Error</p>
+                <p className="text-sm text-red-700 mt-1">{error}</p>
               </div>
             )}
 

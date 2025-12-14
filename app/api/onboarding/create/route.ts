@@ -17,7 +17,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Dealership name is required' }, { status: 400 })
     }
 
-    // Create organization in Clerk
+    // CHECK FOR DUPLICATE DEALERSHIP NAME FIRST (before creating Clerk org)
+    const { data: existingDealer } = await supabaseAdmin
+      .from('dealers')
+      .select('id, dealership_name')
+      .eq('dealership_name', dealershipName)
+      .single()
+
+    if (existingDealer) {
+      return NextResponse.json({
+        error: 'A dealership with this name already exists',
+        details: `"${dealershipName}" is already in use. Please choose a different name.`
+      }, { status: 409 })
+    }
+
+    // Create organization in Clerk (only if name is unique)
     const clerk = await clerkClient()
     const organization = await clerk.organizations.createOrganization({
       name: dealershipName,
@@ -48,7 +62,7 @@ export async function POST(req: NextRequest) {
         await clerk.organizations.deleteOrganization(organization.id)
         console.log('[ONBOARDING] Cleaned up Clerk org after DB error')
       } catch (cleanupError) {
-        console.error('Failed to cleanup Clerk org after DB error:', cleanupError)
+        console.error('Failed to cleanup Clerk org:', cleanupError)
       }
       
       return NextResponse.json({ 

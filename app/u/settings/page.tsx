@@ -84,7 +84,7 @@ export default function SettingsPage() {
             <div className="pb-6 border-b border-gray-200">
               <h2 className="text-xl font-semibold text-gray-900 mb-4">Dealership Branding</h2>
 
-              {/* Dealership Name */}
+              {/* Dealership Name - Read Only */}
               <div className="mb-6">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Dealership Name
@@ -92,12 +92,11 @@ export default function SettingsPage() {
                 <input
                   type="text"
                   value={settings.dealership_name}
-                  onChange={(e) => setSettings({ ...settings, dealership_name: e.target.value })}
-                  placeholder="e.g., Smith Auto Group"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  readOnly
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700 cursor-not-allowed"
                 />
                 <p className="text-sm text-gray-500 mt-1">
-                  This will appear in the navigation and throughout the interface
+                  Synced with your organization name. To change, contact your administrator.
                 </p>
               </div>
 

@@ -71,13 +71,12 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json()
-    const { dealership_name, language, closing_paragraph, description_length } = body
+    const { language, closing_paragraph, description_length } = body
 
-    // Update dealer settings (record must exist - created by admin)
+    // Update dealer settings (dealership_name is read-only, managed by admin)
     const { data, error } = await supabaseAdmin
       .from('dealers')
       .update({
-        dealership_name: dealership_name || '',
         language: language || 'en',
         closing_paragraph: closing_paragraph || '',
         description_length: description_length || 750,
@@ -95,20 +94,6 @@ export async function POST(req: NextRequest) {
         code: error.code,
         orgId
       }, { status: 500 })
-    }
-
-    // Sync dealership name back to Clerk organization
-    if (dealership_name) {
-      try {
-        const { clerkClient } = await import('@clerk/nextjs/server')
-        const client = await clerkClient()
-        await client.organizations.updateOrganization(orgId, {
-          name: dealership_name
-        })
-      } catch (clerkError) {
-        // Don't fail the request if Clerk update fails, just log it
-        console.error('Error updating Clerk org name:', clerkError)
-      }
     }
 
     return NextResponse.json({ success: true, data })

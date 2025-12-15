@@ -174,28 +174,19 @@ export async function POST(req: NextRequest) {
       }, { status: 500 })
     }
 
-    // Step 2: Send invitation to dealer email
-    let invitationId: string | undefined
+    // Step 2: Send organization invitation to dealer email
+    // This creates the user AND adds them to the org in one step
     try {
-      const invitation = await client.invitations.createInvitation({
-        emailAddress: userEmail,
-        publicMetadata: {
-          dealershipName: dealershipName,
-        },
-        redirectUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/u/generate`,
-      })
-
-      // Add them to the organization via invitation
       await client.organizations.createOrganizationInvitation({
         organizationId: organization.id,
         inviterUserId: userId,
         emailAddress: userEmail,
         role: 'org:admin',
+        redirectUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/u/generate`,
       })
-
-      invitationId = invitation.id
+      console.log(`[ADMIN] Sent organization invitation to ${userEmail} for ${dealershipName}`)
     } catch (inviteError) {
-      console.error('Error sending invitation:', inviteError)
+      console.error('Error sending organization invitation:', inviteError)
       // Don't fail - org is created, just log the error
       console.warn('Organization created but invitation failed. Dealer can be manually invited.')
     }

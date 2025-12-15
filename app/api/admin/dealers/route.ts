@@ -132,7 +132,7 @@ export async function POST(req: NextRequest) {
       // Calculate Levenshtein-like similarity (simple version)
       const longer = normalizedInput.length > normalizedExisting.length ? normalizedInput : normalizedExisting
       const shorter = normalizedInput.length > normalizedExisting.length ? normalizedExisting : normalizedInput
-      const editDistance = [...longer].filter((char, i) => shorter[i] !== char).length
+      const editDistance = Array.from(longer).filter((char, i) => shorter[i] !== char).length
       const similarity = 1 - editDistance / longer.length
 
       return similarity > 0.8 // 80% similar

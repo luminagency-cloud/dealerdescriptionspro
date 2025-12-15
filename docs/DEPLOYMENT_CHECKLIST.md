@@ -17,6 +17,15 @@ Ensure these are ready for Vercel:
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_xxxxx
 CLERK_SECRET_KEY=sk_test_xxxxx
 
+# Clerk Redirects (REQUIRED - use env vars, not dashboard)
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/
+
+# Application URL (used for email redirects and invitations)
+NEXT_PUBLIC_APP_URL=https://your-production-domain.com
+
 # OpenAI API
 OPENAI_API_KEY=sk-proj-xxxxx
 
@@ -27,20 +36,22 @@ SUPABASE_SERVICE_ROLE_KEY=eyJxxxxx
 
 # Admin Organization (SynergyMedia)
 ADMIN_ORG_ID=org_36cLZU4HAGd4kUckUKLTh41ADbX
+NEXT_PUBLIC_ADMIN_ORG_ID=org_36cLZU4HAGd4kUckUKLTh41ADbX
 ```
 
 ### 3. Database Setup
 - [ ] Run `SAFE_DATABASE_SCHEMA.sql` in Supabase SQL Editor
-- [ ] Verify all tables created: `prompts`, `dealers`, `usage_logs`
+- [ ] Verify all tables created: `prompts`, `dealers`, `usage_logs`, `waitlist`
 - [ ] Verify default prompt inserted
 - [ ] Test database connection from app
 
 ### 4. Clerk Configuration
 - [ ] Create "SynergyMedia" organization (if not already created)
 - [ ] Add your user to SynergyMedia
-- [ ] Verify `ADMIN_ORG_ID` matches SynergyMedia org ID
+- [ ] Verify `ADMIN_ORG_ID` and `NEXT_PUBLIC_ADMIN_ORG_ID` match SynergyMedia org ID
 - [ ] Update Clerk app name to "DealerDescriptionsPro" (Dashboard → Customize → General)
-- [ ] Configure allowed redirect URLs for production domain
+- [ ] **IMPORTANT:** Configure redirects via environment variables (see step 2), NOT dashboard (deprecated)
+- [ ] Add production domain to authorized domains (Dashboard → Configure → Domains)
 - [ ] Enable Organizations feature
 
 ### 5. Git Repository Setup
@@ -116,16 +127,34 @@ git push -u origin main
 Click "Environment Variables" and add ALL of these:
 
 ```
+# Clerk
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 CLERK_SECRET_KEY
+NEXT_PUBLIC_CLERK_SIGN_IN_URL
+NEXT_PUBLIC_CLERK_SIGN_UP_URL
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL
+
+# Application
+NEXT_PUBLIC_APP_URL
+
+# OpenAI
 OPENAI_API_KEY
+
+# Supabase
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY
+
+# Admin
 ADMIN_ORG_ID
+NEXT_PUBLIC_ADMIN_ORG_ID
 ```
 
-**Important:** Copy values from your `.env.local` file
+**Important:**
+- Copy values from your `.env.local` file
+- Set `NEXT_PUBLIC_APP_URL` to your production domain (e.g., `https://ddp.synergymediaonline.com`)
+- All Clerk redirect URLs should be set to `/`
 
 ### 4. Deploy
 
@@ -144,15 +173,15 @@ ADMIN_ORG_ID
 
 ## Post-Deployment Steps
 
-### 1. Update Clerk Redirect URLs
+### 1. Update Clerk Authorized Domains
 
 In Clerk Dashboard:
-1. Go to Paths
-2. Add production URLs:
-   - Sign-up redirect: `https://your-domain.com/u/generate`
-   - Sign-in redirect: `https://your-domain.com/u/generate`
-   - After sign-out: `https://your-domain.com/`
-3. Add to allowed domains: `your-domain.com`
+1. Go to **Configure** → **Domains**
+2. Under "Authorized domains", add your production domain:
+   - `https://your-domain.com` (or `https://ddp.synergymediaonline.com`)
+3. Save changes
+
+**Note:** Redirect paths are configured via environment variables (already done in step 3), not the dashboard. The dashboard path configuration is deprecated.
 
 ### 2. Test Critical Paths
 

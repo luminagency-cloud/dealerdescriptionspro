@@ -80,9 +80,24 @@ cp .env.example .env.local
    - `CLERK_SECRET_KEY` (starts with `sk_test_`)
 3. Add them to `.env.local`
 
-### 4. Configure Paths (for production)
+### 4. Configure Redirects
 
-1. Go to **Configure** → **Paths**
+**IMPORTANT:** Clerk now requires redirect configuration via environment variables instead of the dashboard (dashboard configuration is deprecated).
+
+Add these to your `.env.local`:
+
+```env
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/
+```
+
+These ensure users stay within your app and don't see Clerk's hosted pages.
+
+### 5. Add Authorized Domains (for production)
+
+1. Go to **Configure** → **Domains** in Clerk Dashboard
 2. Add your domains:
    - Development: `http://localhost:3000`
    - Production: Your Vercel URL or custom domain
@@ -144,6 +159,15 @@ Your `.env.local` should now look like this:
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_xxxxx
 CLERK_SECRET_KEY=sk_test_xxxxx
 
+# Clerk Redirects (use env vars, not dashboard - dashboard is deprecated)
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/
+
+# Application URL (used for email redirects and invitations)
+NEXT_PUBLIC_APP_URL=https://your-domain.com
+
 # OpenAI API
 OPENAI_API_KEY=sk-proj-xxxxx
 
@@ -157,6 +181,8 @@ ADMIN_ORG_ID=org_xxxxx
 NEXT_PUBLIC_ADMIN_ORG_ID=org_xxxxx
 ```
 
+**Note:** For local development, set `NEXT_PUBLIC_APP_URL=http://localhost:3000`
+
 ---
 
 ## Database Schema
@@ -169,8 +195,9 @@ NEXT_PUBLIC_ADMIN_ORG_ID=org_xxxxx
 4. Paste and click "Run"
 5. Verify tables were created: **Table Editor** should show:
    - `dealers`
+   - `prompts`
    - `usage_logs`
-   - `descriptions`
+   - `waitlist`
 
 ### Schema Overview
 
@@ -206,10 +233,18 @@ NEXT_PUBLIC_ADMIN_ORG_ID=org_xxxxx
 - `tokens_used` - OpenAI tokens consumed
 - `created_at` - Timestamp
 
+**waitlist table:**
+- `id` - UUID primary key
+- `first_name` - First name of signup
+- `email` - Email address (unique)
+- `status` - pending, contacted, or converted
+- `created_at` - Timestamp
+
 **Key Relationships:**
 - Each dealer is linked to a Clerk organization via `clerk_org_id`
 - Usage logs track which dealer generated each description
 - Prompts are managed by admins and used globally for all generations
+- Waitlist allows public signups without authentication for lead collection
 
 ---
 
@@ -309,6 +344,11 @@ See [DEPLOYMENT_CHECKLIST.md](./DEPLOYMENT_CHECKLIST.md) for detailed deployment
 Make sure to add these in Vercel:
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
 - `CLERK_SECRET_KEY`
+- `NEXT_PUBLIC_CLERK_SIGN_IN_URL`
+- `NEXT_PUBLIC_CLERK_SIGN_UP_URL`
+- `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`
+- `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL`
+- `NEXT_PUBLIC_APP_URL` (your production URL)
 - `OPENAI_API_KEY`
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
@@ -340,8 +380,9 @@ In your DNS provider (GoDaddy, Cloudflare, etc.):
 ### Update Clerk for Custom Domain
 
 1. Go to Clerk Dashboard → **Configure** → **Domains**
-2. Add your custom domain: `ddp.synergymediaonline.com`
+2. Under "Authorized domains", add your custom domain: `https://ddp.synergymediaonline.com`
 3. Save changes
+4. Update your `NEXT_PUBLIC_APP_URL` environment variable in Vercel to match your custom domain
 
 DNS propagation can take 5-30 minutes (up to 48 hours).
 

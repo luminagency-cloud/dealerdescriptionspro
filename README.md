@@ -21,6 +21,10 @@ AI-powered vehicle description generator for auto dealerships. Transform your in
 🛡️ **Admin Panel** - Centralized dealer management and monitoring
 📊 **Usage Tracking** - Monitor AI generation usage and costs
 🌍 **Multi-Language** - Generate descriptions in English, Spanish, French, or German
+📧 **Waitlist System** - Collect leads with integrated waitlist form
+👤 **Impersonation** - Admins can view app as any dealer for support
+🔢 **Auto-Versioning** - Automatic semantic versioning on every commit
+📈 **Member Analytics** - Track organization membership counts per dealer
 
 ---
 
@@ -148,11 +152,19 @@ dealerdescriptionspro/
 ### For Admins (SynergyMedia Members)
 
 1. **View all dealers** at `/a/dealers`:
-   - Total dealers and active count
-   - Generation statistics
-   - Dealer table with activity
-2. **Manage settings** at `/a/settings`
-3. **Invite admins** via Clerk Dashboard → SynergyMedia → Members
+   - Total dealers, active count, and total generations
+   - Member count per dealer organization
+   - Create new dealers with automatic invitations
+   - Edit dealer settings and status
+   - **Impersonate dealers** with "View As" button for support
+2. **View usage logs** at `/a/logs`:
+   - Monitor all AI generations across platform
+   - Filter by dealer
+   - View token consumption
+3. **Manage settings** at `/a/settings`:
+   - Configure global AI prompt template
+   - Support placeholders for customization
+4. **View waitlist** - Check database for email signups
 
 ---
 
@@ -165,13 +177,20 @@ dealerdescriptionspro/
 - Linked to Clerk org via `clerk_org_id`
 - Includes branding, language, and description preferences
 
-**descriptions**
-- Generated vehicle descriptions
-- Linked to dealer and tracks token usage
+**prompts**
+- AI prompt templates for generating descriptions
+- Managed by admins, used globally
+- Supports placeholders for customization
+
+**waitlist**
+- Email signups for product launch notifications
+- Captures first name and email
+- Public access (no auth required)
 
 **usage_logs**
-- Audit trail of all actions
-- Tracks generations, settings changes, etc.
+- Audit trail of all AI generations
+- Tracks token usage, dealer_id, and outputs
+- Used for billing and analytics
 
 See `SAFE_DATABASE_SCHEMA.sql` for complete schema with RLS policies.
 
@@ -209,6 +228,15 @@ Required environment variables:
 # Clerk Authentication
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_xxxxx
 CLERK_SECRET_KEY=sk_test_xxxxx
+
+# Clerk Redirects (use env vars, not dashboard)
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/
+
+# Application URL
+NEXT_PUBLIC_APP_URL=https://your-domain.com
 
 # OpenAI API
 OPENAI_API_KEY=sk-proj-xxxxx
@@ -272,16 +300,24 @@ All documentation is in the [`/docs`](./docs) folder:
 
 ## Roadmap
 
+### Completed Features
+
+- [x] Prompt editor for admins
+- [x] Usage logs page with filtering
+- [x] Waitlist form for lead generation
+- [x] Admin impersonation for support
+- [x] Member count tracking
+- [x] Auto-versioning on commits
+
 ### Planned Features
 
-- [ ] Prompt editor for admins
-- [ ] Usage logs page with filtering
-- [ ] User management (invite/remove org members)
+- [ ] User management UI (invite/remove org members)
 - [ ] Bulk description generation
 - [ ] Description history and favorites
 - [ ] CSV import for batch processing
 - [ ] Custom color themes per dealership
 - [ ] API for third-party integrations
+- [ ] Admin waitlist viewer page
 
 ---
 

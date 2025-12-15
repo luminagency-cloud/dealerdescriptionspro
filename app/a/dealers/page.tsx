@@ -11,6 +11,7 @@ interface Dealer {
   status: 'active' | 'inactive'
   created_at: string
   generation_count?: number
+  member_count?: number
   closing_paragraph?: string
 }
 
@@ -219,8 +220,7 @@ export default function AdminDealersPage() {
                   <thead className="bg-gray-50 border-b">
                     <tr>
                       <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Dealership Name</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Org ID</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Description Length</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Members</th>
                       <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Generations</th>
                       <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Status</th>
                       <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Created</th>
@@ -233,8 +233,7 @@ export default function AdminDealersPage() {
                         <td className="px-4 py-3 font-medium text-gray-900">
                           {dealer.dealership_name || <span className="text-gray-400">Not set</span>}
                         </td>
-                        <td className="px-4 py-3 text-gray-600 text-sm font-mono">{dealer.clerk_org_id}</td>
-                        <td className="px-4 py-3 text-gray-600">{dealer.description_length} words</td>
+                        <td className="px-4 py-3 text-gray-600">{dealer.member_count || 0}</td>
                         <td className="px-4 py-3 text-gray-600">{dealer.generation_count || 0}</td>
                         <td className="px-4 py-3">
                           <span className={`px-2 py-1 text-xs rounded-full ${

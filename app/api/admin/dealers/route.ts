@@ -46,17 +46,30 @@ export async function GET(req: NextRequest) {
       )
     }
 
-    // Get generation counts for each dealer
+    // Get generation counts and member counts for each dealer
     const dealersWithCounts = await Promise.all(
       (dealers || []).map(async (dealer) => {
+        // Get generation count
         const { count } = await supabaseAdmin
           .from('usage_logs')
           .select('*', { count: 'exact', head: true })
           .eq('dealer_id', dealer.id)
 
+        // Get member count from Clerk
+        let memberCount = 0
+        try {
+          const members = await client.organizations.getOrganizationMembershipList({
+            organizationId: dealer.clerk_org_id,
+          })
+          memberCount = members.totalCount || 0
+        } catch (err) {
+          console.error(`Failed to fetch member count for ${dealer.dealership_name}:`, err)
+        }
+
         return {
           ...dealer,
           generation_count: count || 0,
+          member_count: memberCount,
         }
       })
     )

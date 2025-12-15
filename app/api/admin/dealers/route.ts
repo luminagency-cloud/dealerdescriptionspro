@@ -212,12 +212,10 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({
+      success: true,
       dealer,
       organization,
-      invitationSent: !!invitationId,
-      message: invitationId
-        ? `Dealer created successfully. Invitation email sent to ${userEmail}`
-        : 'Dealer created. Please manually invite user via Clerk Dashboard.'
+      message: `Dealer created successfully. Organization invitation sent to ${userEmail}`
     })
   } catch (error: any) {
     console.error('Error in create dealer route:', error)

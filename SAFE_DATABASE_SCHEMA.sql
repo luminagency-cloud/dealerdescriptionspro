@@ -60,6 +60,27 @@ CREATE TABLE IF NOT EXISTS public.prompts (
 CREATE INDEX IF NOT EXISTS prompts_is_active_idx ON public.prompts(is_active) WHERE is_active = true;
 
 -- =====================================================
+-- WAITLIST TABLE
+-- =====================================================
+-- Stores email signups for product launch notifications
+-- Public access (no auth required to submit)
+
+CREATE TABLE IF NOT EXISTS public.waitlist (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  first_name text NOT NULL,
+  email text NOT NULL UNIQUE,
+  status text NOT NULL DEFAULT 'pending' CHECK (status = ANY (ARRAY['pending', 'contacted', 'converted'])),
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT waitlist_pkey PRIMARY KEY (id)
+);
+
+-- Create index on email for faster lookups
+CREATE INDEX IF NOT EXISTS waitlist_email_idx ON public.waitlist(email);
+
+-- Create index on status for filtering
+CREATE INDEX IF NOT EXISTS waitlist_status_idx ON public.waitlist(status);
+
+-- =====================================================
 -- USAGE_LOGS TABLE
 -- =====================================================
 -- Tracks all AI generations and usage metrics
@@ -95,6 +116,7 @@ CREATE INDEX IF NOT EXISTS usage_logs_created_at_idx ON public.usage_logs(create
 ALTER TABLE public.dealers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.prompts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.usage_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.waitlist ENABLE ROW LEVEL SECURITY;
 
 -- =====================================================
 -- DEALERS TABLE RLS POLICIES
@@ -193,6 +215,29 @@ CREATE POLICY "Logs: Users can insert own org logs"
   );
 
 -- =====================================================
+-- WAITLIST TABLE RLS POLICIES
+-- =====================================================
+
+-- Drop existing policies if they exist (idempotent)
+DROP POLICY IF EXISTS "Waitlist: Service role has full access" ON public.waitlist;
+DROP POLICY IF EXISTS "Waitlist: Anyone can insert" ON public.waitlist;
+
+-- Service role (server-side) has full access
+CREATE POLICY "Waitlist: Service role has full access"
+  ON public.waitlist
+  FOR ALL
+  TO service_role
+  USING (true)
+  WITH CHECK (true);
+
+-- Anyone can insert (no auth required for waitlist signup)
+CREATE POLICY "Waitlist: Anyone can insert"
+  ON public.waitlist
+  FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (true);
+
+-- =====================================================
 -- FUNCTIONS AND TRIGGERS
 -- =====================================================
 
@@ -258,11 +303,13 @@ BEGIN
   RAISE NOTICE 'Tables created:';
   RAISE NOTICE '  - dealers';
   RAISE NOTICE '  - prompts';
+  RAISE NOTICE '  - waitlist';
   RAISE NOTICE '  - usage_logs';
   RAISE NOTICE '';
   RAISE NOTICE 'Row counts:';
   RAISE NOTICE '  - dealers: %', (SELECT COUNT(*) FROM public.dealers);
   RAISE NOTICE '  - prompts: %', (SELECT COUNT(*) FROM public.prompts);
+  RAISE NOTICE '  - waitlist: %', (SELECT COUNT(*) FROM public.waitlist);
   RAISE NOTICE '  - usage_logs: %', (SELECT COUNT(*) FROM public.usage_logs);
   RAISE NOTICE '';
   RAISE NOTICE 'RLS enabled on all tables: ✓';

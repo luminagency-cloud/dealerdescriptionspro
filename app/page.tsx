@@ -1,8 +1,9 @@
 'use client'
 
-import { SignInButton, SignUpButton, useUser, useOrganization } from '@clerk/nextjs'
+import { SignInButton, useUser, useOrganization } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
+import WaitlistForm from '@/components/WaitlistForm'
 
 export default function Home() {
   const { isSignedIn, isLoaded, user } = useUser()
@@ -72,11 +73,6 @@ export default function Home() {
                   Sign In
                 </button>
               </SignInButton>
-              <SignUpButton mode="modal">
-                <button className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700">
-                  Get Started
-                </button>
-              </SignUpButton>
             </div>
           </div>
         </div>
@@ -86,18 +82,13 @@ export default function Home() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="text-center">
           <h2 className="text-5xl font-bold text-gray-900 mb-6">
-            Generate Compelling Vehicle Descriptions
+            Vehicle Descriptions That Help You Sell More Cars
             <span className="block text-primary-600 mt-2">With AI-Powered Precision</span>
           </h2>
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            Transform your inventory data into engaging, sales-driven descriptions that convert.
-            DealerDescriptionsPro uses AI to help auto dealers create compelling vehicle listings in seconds.
+            DealerDescriptionsPro automatically creates accurate, professional vehicle descriptions from your inventory data in seconds.
           </p>
-          <SignUpButton mode="modal">
-            <button className="px-8 py-4 text-lg font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 shadow-lg hover:shadow-xl transition-all">
-              Start Free Trial
-            </button>
-          </SignUpButton>
+          <WaitlistForm />
         </div>
 
         {/* Features */}

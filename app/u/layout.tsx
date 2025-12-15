@@ -38,6 +38,19 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
         return
       }
 
+      // Check if user is an admin (member of admin org)
+      const ADMIN_ORG_ID = process.env.NEXT_PUBLIC_ADMIN_ORG_ID || ''
+      const isAdmin = ADMIN_ORG_ID && user.organizationMemberships?.some(
+        membership => membership.organization.id === ADMIN_ORG_ID
+      )
+
+      if (isAdmin) {
+        // Admins should use the admin panel, not user pages
+        router.push('/a/dealers')
+        setCheckComplete(true)
+        return
+      }
+
       // User has an org - verify dealer record exists (ONE TIME CHECK)
       try {
         const response = await fetch('/api/sync-dealer', {

@@ -1,6 +1,6 @@
 'use client'
 
-import { SignInButton, useUser, useOrganization } from '@clerk/nextjs'
+import { SignInButton, SignUpButton, useUser, useOrganization } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import WaitlistForm from '@/components/WaitlistForm'
@@ -73,6 +73,11 @@ export default function Home() {
                   Sign In
                 </button>
               </SignInButton>
+              <SignUpButton mode="modal">
+                <button className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700">
+                  Sign Up
+                </button>
+              </SignUpButton>
             </div>
           </div>
         </div>

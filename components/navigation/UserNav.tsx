@@ -135,8 +135,6 @@ export default function UserNav() {
 
             {/* User Button with Logout */}
             <UserButton
-              afterSignOutUrl="/"
-              afterMultiSessionSingleSignOutUrl="/"
               appearance={{
                 elements: {
                   avatarBox: "w-10 h-10"

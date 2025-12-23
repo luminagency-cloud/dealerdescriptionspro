@@ -5,7 +5,7 @@ import { supabaseAdmin } from '@/lib/db/supabase'
 // PATCH - Update dealer
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { userId } = await auth()
@@ -25,7 +25,7 @@ export async function PATCH(
       return NextResponse.json({ error: 'Unauthorized - Admin access required' }, { status: 401 })
     }
 
-    const dealerId = params.id
+    const { id: dealerId } = await params
     const updates = await req.json()
 
     // Update dealer in database

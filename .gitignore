@@ -17,6 +17,7 @@
 .DS_Store
 *.pem
 *.zip
+/internal-notes
 
 # debug
 npm-debug.log*
@@ -34,7 +35,3 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-
-
-.vercel
-.env*.local

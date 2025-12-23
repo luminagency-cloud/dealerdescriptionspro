@@ -36,7 +36,11 @@
       "Bash(vercel inspect:*)",
       "Bash(vercel link:*)",
       "Bash(chmod:*)",
-      "Bash(git reset:*)"
+      "Bash(git reset:*)",
+      "Bash(npm audit:*)",
+      "WebSearch",
+      "Bash(npm view:*)",
+      "Bash(curl:*)"
     ],
     "deny": [],
     "ask": []

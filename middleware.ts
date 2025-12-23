@@ -20,8 +20,8 @@ const isUserRoute = createRouteMatcher([
   "/u/(.*)",
 ]);
 
-export default clerkMiddleware((auth, request) => {
-  const { userId, orgId } = auth();
+export default clerkMiddleware(async (auth, request) => {
+  const { userId, orgId } = await auth();
 
   // Check if this is an admin route
   if (isAdminRoute(request)) {
@@ -41,8 +41,8 @@ export default clerkMiddleware((auth, request) => {
   }
 
   // Protect all other non-public routes
-  if (!isPublicRoute(request)) {
-    auth().protect();
+  if (!isPublicRoute(request) && !userId) {
+    return NextResponse.redirect(new URL("/", request.url));
   }
 });
 

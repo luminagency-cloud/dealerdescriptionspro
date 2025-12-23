@@ -1,6 +1,7 @@
 # DealerDescriptionsPro
 
 AI-powered vehicle description generator for auto dealerships. Transform your inventory data into compelling, sales-driven descriptions in seconds.
+(Coding in ClaudeCode)
 
 ---
 
@@ -30,8 +31,9 @@ AI-powered vehicle description generator for auto dealerships. Transform your in
 
 ## Tech Stack
 
-- **Framework**: Next.js 14 (App Router) with TypeScript
-- **Authentication**: Clerk (Organizations for multi-tenancy)
+- **Framework**: Next.js 16.1 (App Router) with TypeScript
+- **Runtime**: React 19
+- **Authentication**: Clerk 7.0 (Organizations for multi-tenancy)
 - **Database**: Supabase (PostgreSQL with Row Level Security)
 - **AI**: OpenAI GPT-4
 - **Styling**: Tailwind CSS
@@ -283,6 +285,17 @@ See [docs/SETUP.md](./docs/SETUP.md) for detailed configuration.
 - Verify API keys are correct
 - Run `SAFE_DATABASE_SCHEMA.sql` if tables are missing
 
+**Dev server issues on Windows?**
+- The dev script uses `--webpack` flag due to Turbopack DLL issues on Windows
+- If you see EPERM errors, delete the `.next` folder and restart
+- Hard refresh browser (Ctrl+Shift+R) after code changes
+
+**GPT not following prompt rules?**
+- Critical rules must be at the TOP of the system prompt
+- Use forceful language: "YOU MUST NOT" instead of "please avoid"
+- The closing paragraph must include "USE THIS EXACT TEXT VERBATIM"
+- Edit the prompt at `/a/settings`
+
 For more troubleshooting, see [docs/SETUP.md](./docs/SETUP.md#troubleshooting).
 
 ---
@@ -293,6 +306,7 @@ All documentation is in the [`/docs`](./docs) folder:
 
 - **[SETUP.md](./docs/SETUP.md)** - Complete installation and configuration guide
 - **[DEPLOYMENT_CHECKLIST.md](./docs/DEPLOYMENT_CHECKLIST.md)** - Step-by-step deployment to Vercel
+- **[NEXTJS16_UPGRADE.md](./docs/NEXTJS16_UPGRADE.md)** - Next.js 16 & React 19 upgrade details
 - **[ONBOARDING_SETUP.md](./docs/ONBOARDING_SETUP.md)** - Onboarding flow and architecture
 - **[RESTRUCTURE_SUMMARY.md](./docs/RESTRUCTURE_SUMMARY.md)** - Architecture changes summary
 
@@ -308,6 +322,8 @@ All documentation is in the [`/docs`](./docs) folder:
 - [x] Admin impersonation for support
 - [x] Member count tracking
 - [x] Auto-versioning on commits
+- [x] **Next.js 16 & React 19 upgrade** (December 2025)
+- [x] **Improved prompt engineering** with forceful rule placement
 
 ### Planned Features
 

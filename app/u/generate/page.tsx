@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { useUser } from '@clerk/nextjs'
 import UserNav from '@/components/navigation/UserNav'
-import ImpersonationBanner from '@/components/ImpersonationBanner'
 
 export default function GeneratePage() {
   const { user } = useUser()
@@ -52,7 +51,6 @@ export default function GeneratePage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <UserNav />
-      <ImpersonationBanner />
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

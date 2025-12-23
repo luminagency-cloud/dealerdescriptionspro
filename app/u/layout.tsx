@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useUser, useOrganization } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 import DealerSyncBanner from '@/components/DealerSyncBanner'
+import ImpersonationBanner from '@/components/ImpersonationBanner'
 
 export default function UserLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoaded: userLoaded } = useUser()
@@ -44,8 +45,12 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
         membership => membership.organization.id === ADMIN_ORG_ID
       )
 
-      if (isAdmin) {
-        // Admins should use the admin panel, not user pages
+      // Check if admin is impersonating a dealer
+      // Note: impersonating_dealer_name has httpOnly: false, so we can read it client-side
+      const isImpersonating = document.cookie.includes('impersonating_dealer_name=')
+
+      if (isAdmin && !isImpersonating) {
+        // Admins should use the admin panel, not user pages (unless impersonating)
         router.push('/a/dealers')
         setCheckComplete(true)
         return
@@ -91,6 +96,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <>
+      <ImpersonationBanner />
       {syncError && <DealerSyncBanner error={syncError} />}
       {children}
     </>

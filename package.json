@@ -1,27 +1,27 @@
 {
   "name": "dealer-descriptions-pro",
-  "version": "0.9.16",
+  "version": "1.1.1",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
   },
   "dependencies": {
-    "@clerk/nextjs": "^5.7.5",
+    "@clerk/nextjs": "^7.0.0-snapshot.v20251218183643",
     "@supabase/supabase-js": "^2.39.0",
-    "next": "^14.2.33",
+    "next": "^16.1.0",
     "npm": "^11.7.0",
     "openai": "^4.28.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "svix": "^1.82.0"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
-    "@types/react": "^18.2.0",
-    "@types/react-dom": "^18.2.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "autoprefixer": "^10.4.17",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.0.8",

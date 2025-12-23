@@ -38,6 +38,9 @@ export async function POST(req: NextRequest) {
     const cookieStore = await cookies()
     const impersonatingDealerId = cookieStore.get('impersonating_dealer_id')?.value
 
+    console.log('[CHAT API] Impersonating dealer ID:', impersonatingDealerId)
+    console.log('[CHAT API] User orgId:', orgId)
+
     // Fetch dealer settings (closing paragraph & length)
     let closingParagraph = 'This vehicle is available at our dealership, where we\'re committed to providing quality pre-owned vehicles and straightforward pricing. Contact us today to schedule a test drive or learn more about our current inventory.'
     let descriptionLength = 750
@@ -51,10 +54,12 @@ export async function POST(req: NextRequest) {
         .eq('id', impersonatingDealerId)
         .single()
 
+      console.log('[CHAT API] Impersonated dealer found:', dealer)
       if (dealer) {
         dealerId = dealer.id
-        closingParagraph = dealer.closing_paragraph
-        descriptionLength = dealer.description_length
+        closingParagraph = dealer.closing_paragraph || closingParagraph
+        descriptionLength = dealer.description_length || 750
+        console.log('[CHAT API] Using impersonated dealer settings:', { closingParagraph, descriptionLength })
       }
     } else if (orgId) {
       // Use user's org dealer settings

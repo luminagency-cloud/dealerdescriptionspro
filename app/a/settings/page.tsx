@@ -16,6 +16,7 @@ export default function AdminSettingsPage() {
   const [prompt, setPrompt] = useState<Prompt | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [syncing, setSyncing] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   useEffect(() => {
@@ -80,6 +81,30 @@ export default function AdminSettingsPage() {
       setMessage({ type: 'error', text: 'Failed to save prompt' })
     } finally {
       setSaving(false)
+    }
+  }
+
+  const handleSyncDealers = async () => {
+    setSyncing(true)
+    setMessage(null)
+
+    try {
+      const response = await fetch('/api/admin/sync-dealers', {
+        method: 'POST',
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setMessage({ type: 'success', text: data.message || 'Dealers synced successfully!' })
+      } else {
+        const error = await response.json()
+        setMessage({ type: 'error', text: error.error || 'Failed to sync dealers' })
+      }
+    } catch (error) {
+      console.error('Failed to sync dealers:', error)
+      setMessage({ type: 'error', text: 'Failed to sync dealers' })
+    } finally {
+      setSyncing(false)
     }
   }
 
@@ -154,6 +179,42 @@ export default function AdminSettingsPage() {
                   {saving ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
+            </div>
+
+            {/* Database Sync */}
+            <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
+              <div className="mb-4">
+                <h2 className="text-xl font-semibold text-gray-900">Database Sync</h2>
+                <p className="text-sm text-gray-600 mt-1">
+                  Synchronize Clerk organizations with dealer records in the database
+                </p>
+              </div>
+
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                <p className="text-sm text-blue-900">
+                  <strong>When to use this:</strong>
+                </p>
+                <ul className="text-sm text-blue-800 mt-2 space-y-1">
+                  <li>• Dealers added directly in Clerk aren't showing in the Admin area</li>
+                  <li>• After manually creating organizations in Clerk dashboard</li>
+                  <li>• When webhook sync fails or is delayed</li>
+                </ul>
+              </div>
+
+              <button
+                onClick={handleSyncDealers}
+                disabled={syncing}
+                className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {syncing ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    Syncing...
+                  </>
+                ) : (
+                  'Sync Dealers from Clerk'
+                )}
+              </button>
             </div>
 
             {/* Future Settings Sections */}

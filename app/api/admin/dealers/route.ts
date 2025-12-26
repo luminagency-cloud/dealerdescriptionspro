@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
         created_at
       `)
       .neq('clerk_org_id', ADMIN_ORG_ID)
-      .order('created_at', { ascending: false })
+      .order('dealership_name', { ascending: true })
 
     if (error) {
       console.error('Error fetching dealers:', error)

@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS public.dealers (
   clerk_org_id text NOT NULL UNIQUE,
   dealership_name text NOT NULL,
   closing_paragraph text NOT NULL DEFAULT 'This vehicle is available at [Dealership Name], where we''re committed to providing quality pre-owned vehicles and straightforward pricing. Contact us today to schedule a test drive or learn more about our current inventory.',
-  description_length integer NOT NULL DEFAULT 650,
+  description_length integer NOT NULL DEFAULT 4000,
   created_at timestamp with time zone DEFAULT now(),
   updated_at timestamp with time zone DEFAULT now(),
   logo_url text DEFAULT '',

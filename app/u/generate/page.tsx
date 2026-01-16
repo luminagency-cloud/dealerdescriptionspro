@@ -131,11 +131,16 @@ export default function GeneratePage() {
                 )}
 
                 {generatedDescription && !generating && (
-                  <div className="prose max-w-none">
-                    <p className="text-gray-900 leading-relaxed whitespace-pre-wrap">
-                      {generatedDescription}
+                  <>
+                    <div className="prose max-w-none">
+                      <p className="text-gray-900 leading-relaxed whitespace-pre-wrap">
+                        {generatedDescription}
+                      </p>
+                    </div>
+                    <p className="text-sm text-gray-500 mt-4">
+                      {generatedDescription.length.toLocaleString()} characters
                     </p>
-                  </div>
+                  </>
                 )}
               </div>
             </div>

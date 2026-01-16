@@ -367,15 +367,15 @@ export default function AdminDealersPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Description Length (words)
+                    Description Length (characters)
                   </label>
                   <input
                     type="number"
                     value={editingDealer.description_length}
-                    onChange={(e) => setEditingDealer({ ...editingDealer, description_length: parseInt(e.target.value) || 750 })}
+                    onChange={(e) => setEditingDealer({ ...editingDealer, description_length: parseInt(e.target.value) || 4000 })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50 text-gray-900"
-                    min="100"
-                    max="2000"
+                    min="500"
+                    max="6000"
                   />
                 </div>
 

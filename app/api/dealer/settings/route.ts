@@ -15,34 +15,27 @@ export async function GET() {
     const cookieStore = await cookies()
     const impersonatingDealerId = cookieStore.get('impersonating_dealer_id')?.value
 
-    let dealer
-    let error
-
-    if (impersonatingDealerId) {
-      // Use impersonated dealer's settings
-      const result = await supabaseAdmin
-        .from('dealers')
-        .select('dealership_name, language, closing_paragraph, description_length')
-        .eq('id', impersonatingDealerId)
-        .single()
-      dealer = result.data
-      error = result.error
-    } else if (orgId) {
-      // Use user's org dealer settings
-      const result = await supabaseAdmin
-        .from('dealers')
-        .select('dealership_name, language, closing_paragraph, description_length')
-        .eq('clerk_org_id', orgId)
-        .single()
-      dealer = result.data
-      error = result.error
-    } else {
+    // Need either impersonation or org context
+    if (!impersonatingDealerId && !orgId) {
       return NextResponse.json({
         error: 'No organization found',
         details: 'User is not a member of any organization. Please contact admin.',
         userId
       }, { status: 400 })
     }
+
+    // Build the query - filter by dealer ID if impersonating, otherwise by org ID
+    let query = supabaseAdmin
+      .from('dealers')
+      .select('dealership_name, language, closing_paragraph, description_length')
+
+    if (impersonatingDealerId) {
+      query = query.eq('id', impersonatingDealerId)
+    } else {
+      query = query.eq('clerk_org_id', orgId)
+    }
+
+    const { data: dealer, error } = await query.single()
 
     if (error) {
       console.error('Error fetching dealer settings:', error)
@@ -88,48 +81,33 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const { dealership_name, language, closing_paragraph, description_length } = body
 
-    let data
-    let error
-
-    if (impersonatingDealerId) {
-      // Update impersonated dealer's settings
-      const result = await supabaseAdmin
-        .from('dealers')
-        .update({
-          dealership_name: dealership_name || '',
-          language: language || 'en',
-          closing_paragraph: closing_paragraph || '',
-          description_length: description_length || 750,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', impersonatingDealerId)
-        .select()
-        .single()
-      data = result.data
-      error = result.error
-    } else if (orgId) {
-      // Update user's org dealer settings
-      const result = await supabaseAdmin
-        .from('dealers')
-        .update({
-          dealership_name: dealership_name || '',
-          language: language || 'en',
-          closing_paragraph: closing_paragraph || '',
-          description_length: description_length || 750,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('clerk_org_id', orgId)
-        .select()
-        .single()
-      data = result.data
-      error = result.error
-    } else {
+    // Need either impersonation or org context
+    if (!impersonatingDealerId && !orgId) {
       return NextResponse.json({
         error: 'Organization required',
         details: 'No organization ID found. User must be part of an organization.',
         userId
       }, { status: 400 })
     }
+
+    // Build the query - filter by dealer ID if impersonating, otherwise by org ID
+    let query = supabaseAdmin
+      .from('dealers')
+      .update({
+        dealership_name: dealership_name || '',
+        language: language || 'en',
+        closing_paragraph: closing_paragraph || '',
+        description_length: description_length || 4000,
+        updated_at: new Date().toISOString(),
+      })
+
+    if (impersonatingDealerId) {
+      query = query.eq('id', impersonatingDealerId)
+    } else {
+      query = query.eq('clerk_org_id', orgId)
+    }
+
+    const { data, error } = await query.select().single()
 
     if (error) {
       console.error('Error saving dealer settings:', error)

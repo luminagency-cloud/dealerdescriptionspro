@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
 
     // Fetch dealer settings (closing paragraph & length)
     let closingParagraph = 'This vehicle is available at our dealership, where we\'re committed to providing quality pre-owned vehicles and straightforward pricing. Contact us today to schedule a test drive or learn more about our current inventory.'
-    let descriptionLength = 750
+    let descriptionLength = 4000
     let dealerId = null
 
     if (impersonatingDealerId) {
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       if (dealer) {
         dealerId = dealer.id
         closingParagraph = dealer.closing_paragraph || closingParagraph
-        descriptionLength = dealer.description_length || 750
+        descriptionLength = dealer.description_length || 4000
         console.log('[CHAT API] Using impersonated dealer settings:', { closingParagraph, descriptionLength })
       }
     } else if (orgId) {
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
       userPrompt += specialNotes + '\n\n'
     }
 
-    userPrompt += `Write the full ${descriptionLength}-word description now.`
+    userPrompt += `Write the full description now. Target length: ${descriptionLength} characters.`
 
     // Call OpenAI API
     const completion = await openai.chat.completions.create({
@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
         },
       ],
       temperature: 0.7,
-      max_tokens: 1500,
+      max_tokens: 2000,
     })
 
     const description = completion.choices[0]?.message?.content || ''

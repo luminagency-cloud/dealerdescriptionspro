@@ -40,7 +40,8 @@
       "Bash(npm audit:*)",
       "WebSearch",
       "Bash(npm view:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(npx tsc --noEmit)"
     ],
     "deny": [],
     "ask": []

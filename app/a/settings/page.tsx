@@ -154,7 +154,7 @@ export default function AdminSettingsPage() {
                   </p>
                   <ul className="text-sm text-blue-800 mt-2 space-y-1 font-mono">
                     <li>• {`{{CLOSING_PARAGRAPH}}`} - Dealer's custom closing text</li>
-                    <li>• {`{{DESCRIPTION_LENGTH}}`} - Target word count</li>
+                    <li>• {`{{DESCRIPTION_LENGTH}}`} - Target character count</li>
                   </ul>
                 </div>
               </div>

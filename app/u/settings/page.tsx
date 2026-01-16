@@ -8,7 +8,7 @@ export default function SettingsPage() {
     dealership_name: '',
     language: 'en',
     closing_paragraph: '',
-    description_length: 750,
+    description_length: 4000,
   })
 
   const [loading, setLoading] = useState(true)
@@ -101,7 +101,7 @@ export default function SettingsPage() {
                 </p>
               </div>
 
-              {/* Logo - Managed in Clerk */}
+{/*   LOGO Stuff
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <h3 className="text-sm font-medium text-blue-900 mb-1">Dealership Logo</h3>
                 <p className="text-sm text-blue-700 mb-3">
@@ -114,6 +114,7 @@ export default function SettingsPage() {
                   <li>It will automatically appear in your navigation</li>
                 </ol>
               </div>
+*/}
             </div>
 
             {/* Description Settings */}
@@ -143,18 +144,18 @@ export default function SettingsPage() {
               {/* Length */}
               <div className="mb-6">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Description Length (words)
+                  Description Length (characters)
                 </label>
                 <input
                   type="number"
                   value={settings.description_length}
-                  onChange={(e) => setSettings({ ...settings, description_length: parseInt(e.target.value) || 750 })}
+                  onChange={(e) => setSettings({ ...settings, description_length: parseInt(e.target.value) || 4000 })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  min="100"
-                  max="2000"
+                  min="500"
+                  max="6000"
                 />
                 <p className="text-sm text-gray-500 mt-1">
-                  Suggested: 300 (short), 500 (medium), 750 (long)
+                  Suggested: 1000 (short), 2000 (medium), 4000 (long)
                 </p>
               </div>
 

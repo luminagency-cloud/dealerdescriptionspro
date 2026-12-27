@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/db/supabase'
-import { cookies } from 'next/headers'
+import { getImpersonatedDealerId } from '@/lib/impersonation'
 
 export async function GET() {
   try {
@@ -12,8 +12,7 @@ export async function GET() {
     }
 
     // Check if admin is impersonating a dealer
-    const cookieStore = await cookies()
-    const impersonatingDealerId = cookieStore.get('impersonating_dealer_id')?.value
+    const impersonatingDealerId = await getImpersonatedDealerId(userId)
 
     // Need either impersonation or org context
     if (!impersonatingDealerId && !orgId) {
@@ -75,8 +74,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Check if admin is impersonating a dealer
-    const cookieStore = await cookies()
-    const impersonatingDealerId = cookieStore.get('impersonating_dealer_id')?.value
+    const impersonatingDealerId = await getImpersonatedDealerId(userId)
 
     const body = await req.json()
     const { dealership_name, language, closing_paragraph, description_length } = body

@@ -258,11 +258,11 @@ This document outlines all manual testing that should be performed before deploy
 - [ ] **Test:** POST request without org
   - **Expected:** 400 Bad Request
 
-### 6.3 `/api/onboarding/dealers`
-- [ ] **Test:** GET request
-  - **Expected:** Returns list of active dealers
-- [ ] **Test:** Unauthenticated request
-  - **Expected:** 401 Unauthorized
+### 6.3 Impersonation cookie
+- [ ] **Test:** Regular user sets `impersonating_dealer_id` by hand, then GETs and POSTs `/api/dealer/settings`
+  - **Expected:** Cookie ignored; only their own dealership is read or changed
+- [ ] **Test:** Admin impersonates a dealer
+  - **Expected:** That dealer's settings are read and changed
 
 ### 6.4 `/api/onboarding/create`
 - [ ] **Test:** POST with valid dealership name
@@ -275,13 +275,13 @@ This document outlines all manual testing that should be performed before deploy
 - [ ] **Test:** POST fails to create DB record
   - **Expected:** Clerk org cleaned up (should not orphan)
 
-### 6.5 `/api/onboarding/join`
-- [ ] **Test:** POST with valid org ID
-  - **Expected:** User added to org
-- [ ] **Test:** POST with invalid org ID
-  - **Expected:** Error response
-- [ ] **Test:** User already in org
-  - **Expected:** Graceful handling (no duplicate)
+### 6.5 Joining a dealership (invitation only)
+- [ ] **Test:** User with a pending Clerk invitation opens `/u/onboarding`
+  - **Expected:** The invited dealership is offered; joining works
+- [ ] **Test:** User with no invitation
+  - **Expected:** Can only create a dealership; no list of other dealerships
+- [ ] **Test:** POST `/api/onboarding/join`, GET `/api/onboarding/dealers`
+  - **Expected:** 404
 
 ### 6.6 `/api/admin/dealers`
 - [ ] **Test:** GET as admin user

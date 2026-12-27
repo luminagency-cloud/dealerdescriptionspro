@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/db/supabase'
-import { cookies } from 'next/headers'
+import { getImpersonatedDealerId } from '@/lib/impersonation'
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -35,8 +35,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Check if admin is impersonating a dealer
-    const cookieStore = await cookies()
-    const impersonatingDealerId = cookieStore.get('impersonating_dealer_id')?.value
+    const impersonatingDealerId = await getImpersonatedDealerId(userId)
 
     console.log('[CHAT API] Impersonating dealer ID:', impersonatingDealerId)
     console.log('[CHAT API] User orgId:', orgId)

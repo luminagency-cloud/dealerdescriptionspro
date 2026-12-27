@@ -69,8 +69,8 @@
 
 1. **Log out**
 2. Open **incognito/private window**
-3. Sign up with different email
-4. On welcome page, **select "Test Motors"** from dropdown (don't create new)
+3. In the Clerk dashboard, invite a different email to **Test Motors**, then sign up with that email
+4. On welcome page, **Join Test Motors** is already selected (people without an invitation can't see other dealerships)
 5. Click **"Join Dealership"**
 
 **✅ SUCCESS:** You're in, can generate descriptions

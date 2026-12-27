@@ -90,7 +90,7 @@ dealerdescriptionspro/
 │   └── api/                      # API routes
 │       ├── chat/                 # OpenAI integration
 │       ├── dealer/               # Dealer info & settings
-│       ├── onboarding/           # Dealer creation & joining
+│       ├── onboarding/           # Dealer creation
 │       └── admin/                # Admin operations
 ├── components/
 │   └── navigation/
@@ -139,7 +139,7 @@ dealerdescriptionspro/
 ### For Dealership Users
 
 1. **Sign up** at the landing page
-2. **Create or join** a dealership during onboarding
+2. **Create** a dealership during onboarding, or accept an invitation to an existing one
 3. **Configure branding** at `/u/settings`:
    - Upload logo in Clerk
    - Set dealership name

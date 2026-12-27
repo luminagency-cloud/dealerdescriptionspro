@@ -4,20 +4,16 @@ import { useState, useEffect } from 'react'
 import { useUser, useOrganizationList } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 
-interface Dealer {
-  id: string
-  clerk_org_id: string
-  dealership_name: string
-}
-
 export default function OnboardingPage() {
   const { user, isLoaded } = useUser()
-  const { setActive } = useOrganizationList()
+  // Joining a dealership takes an invitation. Clerk matches it to the user's verified email.
+  const { isLoaded: orgsLoaded, setActive, userInvitations, userMemberships } = useOrganizationList({
+    userInvitations: { status: 'pending', pageSize: 50 },
+    userMemberships: { pageSize: 50 },
+  })
   const router = useRouter()
-  const [dealers, setDealers] = useState<Dealer[]>([])
-  const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
-  const [selectedOption, setSelectedOption] = useState<'new' | string>('new')
+  const [selectedOption, setSelectedOption] = useState<string | null>(null)
   const [newDealershipName, setNewDealershipName] = useState('')
   const [error, setError] = useState('')
 
@@ -27,25 +23,11 @@ export default function OnboardingPage() {
     }
   }, [isLoaded, user, router])
 
-  useEffect(() => {
-    const loadDealers = async () => {
-      try {
-        const response = await fetch('/api/onboarding/dealers')
-        if (response.ok) {
-          const data = await response.json()
-          setDealers(data)
-        }
-      } catch (err) {
-        console.error('Failed to load dealers:', err)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    if (user) {
-      loadDealers()
-    }
-  }, [user])
+  const invitations = userInvitations?.data ?? []
+  const memberships = userMemberships?.data ?? []
+  const choice =
+    selectedOption ??
+    (invitations[0] ? `invite:${invitations[0].id}` : memberships[0] ? `member:${memberships[0].organization.id}` : 'new')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -55,7 +37,7 @@ export default function OnboardingPage() {
     try {
       let orgId: string
 
-      if (selectedOption === 'new') {
+      if (choice === 'new') {
         if (!newDealershipName.trim()) {
           setError('Please enter a dealership name')
           setSubmitting(false)
@@ -77,20 +59,13 @@ export default function OnboardingPage() {
         }
 
         orgId = data.organization.id
+      } else if (choice.startsWith('invite:')) {
+        const invitation = invitations.find((i) => `invite:${i.id}` === choice)
+        if (!invitation) throw new Error('That invitation is no longer available. Refresh and try again.')
+        await invitation.accept()
+        orgId = invitation.publicOrganizationData.id
       } else {
-        // Join existing org
-        const response = await fetch('/api/onboarding/join', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orgId: selectedOption }),
-        })
-
-        if (!response.ok) {
-          const data = await response.json()
-          throw new Error(data.details || data.error || 'Failed to join dealership')
-        }
-
-        orgId = selectedOption
+        orgId = choice.slice('member:'.length)
       }
 
       // Set the active organization in Clerk before redirecting
@@ -110,7 +85,7 @@ export default function OnboardingPage() {
     }
   }
 
-  if (!isLoaded || loading) {
+  if (!isLoaded || !orgsLoaded || userInvitations?.isLoading || userMemberships?.isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -134,21 +109,29 @@ export default function OnboardingPage() {
                 Select or Create Dealership
               </label>
               <select
-                value={selectedOption}
+                value={choice}
                 onChange={(e) => setSelectedOption(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white"
               >
                 <option value="new">→ Create New Dealership</option>
-                {dealers.map((dealer) => (
-                  <option key={dealer.id} value={dealer.clerk_org_id}>
-                    {dealer.dealership_name || dealer.clerk_org_id}
+                {invitations.map((invitation) => (
+                  <option key={invitation.id} value={`invite:${invitation.id}`}>
+                    Join {invitation.publicOrganizationData.name}
+                  </option>
+                ))}
+                {memberships.map(({ organization }) => (
+                  <option key={organization.id} value={`member:${organization.id}`}>
+                    {organization.name}
                   </option>
                 ))}
               </select>
+              <p className="text-sm text-gray-600 mt-1">
+                Joining an existing dealership? Ask them or support for an invitation to your email address.
+              </p>
             </div>
 
             {/* New Dealership Name Input - FIXED: Dark text, white background */}
-            {selectedOption === 'new' && (
+            {choice === 'new' && (
               <div>
                 <label className="block text-sm font-medium text-gray-900 mb-2">
                   Dealership Name
@@ -184,9 +167,11 @@ export default function OnboardingPage() {
             >
               {submitting
                 ? 'Setting up...'
-                : selectedOption === 'new'
+                : choice === 'new'
                   ? 'Create Dealership'
-                  : 'Join Dealership'}
+                  : choice.startsWith('invite:')
+                    ? 'Join Dealership'
+                    : 'Continue'}
             </button>
           </form>
 

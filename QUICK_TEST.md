@@ -8,7 +8,7 @@
 ## ✅ TEST 1: Sign Up & Create Dealership (2 min)
 
 1. Go to your production URL and click **"Get Started"**
-3. Sign up with your email  /[davtest3@luminagency.com] y4$$66&8Hjherf4588%6865%^#jjYTI
+3. Sign up with your email (keep test logins in the password manager, never in this file)
 4. You should land on a welcome page
    * Clerk asks for an organization first then Select or Create Dealership
 5. Enter dealership name: **"Test Motors"**
